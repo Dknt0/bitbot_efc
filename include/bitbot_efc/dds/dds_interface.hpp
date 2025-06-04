@@ -81,8 +81,9 @@ class DdsInterface {
         motor_cmd.TargetTorque() = 0.0;
         motor_cmd.TargetCurrent() = 0.0;
         motor_cmd.Kp() = 0.0;
-        motor_cmd.Kd() = 0.0;
+        motor_cmd.Kd() = 4.0;
       }
+      std::cout << "Shutting down: Entering damping mode..." << std::endl;
       ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
       std::this_thread::sleep_for(100ms);
       ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);

@@ -554,9 +554,16 @@ RobotConfig:
       control_period: 0.02
       # TODO:
       # model_path: "/home/dknt/Project/bitbot_gz_ws/src/bitbot_gz/checkpoint/efc/encoder_actor_critic.onnx"
-      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/amp_parkour_v8.onnx"
+      # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/amp_parkour_v8.onnx"
+      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/parkour_stair_noised.onnx"
       # model_path: "/home/dknt/Project/bitbot_gz_ws/src/bitbot_gz/checkpoint/efc/parkour_test3.onnx"
       obs_buffer_size: 8
+
+      num_images: 8
+      image_skip: 10
+      image_width: 32
+      image_height: 18
+
 
       log_data: true
       log_dir: "/home/huahui/Project/efc_depth/log/policy"
