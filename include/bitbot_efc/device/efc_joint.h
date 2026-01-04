@@ -1,0 +1,67 @@
+#ifndef EFC_JOINT_H
+#define EFC_JOINT_H
+
+#include <pugixml.hpp>
+
+#include "bitbot_efc/device/efc_device.hpp"
+
+namespace bitbot {
+
+enum class EfcJointType {
+  NONE = 0,
+  SerialPosition,
+  SerialTorque,
+  ParallelPosition,
+  ParallelTorque,
+  ParallelPTHybrid,
+};
+
+class EfcJoint final : public EfcDevice {
+ public:
+  EfcJoint(const pugi::xml_node& device_node);
+  ~EfcJoint();
+
+  inline double GetActualPosition() { return actual_position_; }
+
+  inline double GetActualVelocity() { return actual_velocity_; }
+
+  inline double GetActualTorque() { return actual_torque_; }
+
+  inline void SetTargetPDGains(double p_gain, double d_gain) {
+    p_gain_ = p_gain;
+    d_gain_ = d_gain;
+  }
+
+  inline void SetTargetPosition(double pos) { target_position_ = pos; }
+
+  inline void SetTargetVelocity(double vel) { target_velocity_ = vel; }
+
+  inline void SetTargetTorque(double torque) { target_torque_ = torque; }
+
+ private:
+  virtual void Input(const DdsInterface::Ptr dds_interface) final;
+  virtual void Output(const DdsInterface::Ptr dds_interface) final;
+  virtual void UpdateModel(const DdsInterface::Ptr dds_interface) final;
+  virtual void UpdateRuntimeData() final;
+
+ private:
+  EfcJointType joint_type_;
+  bool enable_ = true;
+
+  unsigned int dds_joint_index_;
+
+  double actual_position_ = 0.0;
+  double actual_velocity_ = 0.0;
+  double actual_torque_ = 0.0;
+
+  double target_position_ = 0.0;
+  double target_velocity_ = 0.0;
+  double target_torque_ = 0.0;
+
+  double p_gain_ = 0.0;
+  double d_gain_ = 0.0;
+};
+
+}  // namespace bitbot
+
+#endif  // !EFC_JOINT_H

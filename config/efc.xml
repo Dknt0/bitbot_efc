@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<bitbot>
+  <logger path="/home/ivan/Project/booster_ws/src/bitbot_booster/log" level="debug"/>
+  <publiser domain_id="21" part_name="Participant_Publisher"
+            topic_name="RobotControlCommandTopic" />
+  <subscriber domain_id="20" part_name="Participant_Subscriber"
+            topic_name="RobotDataTopic" />
+  <backend port="12888" settings_file="./backend.json"/>
+  <bus>
+    <device id="0" type="EfcJoint" name="l_hip_p" 
+            enable="true" mode="PFH" dds_motor_index="0" />
+    <device id="1" type="EfcJoint" name="l_hip_r" 
+            enable="true" mode="PFH" dds_motor_index="1" />
+    <device id="2" type="EfcJoint" name="l_hip_y" 
+            enable="true" mode="PFH" dds_motor_index="2" />
+    <device id="3" type="EfcJoint" name="l_knee_p" 
+            enable="true" mode="PFH" dds_motor_index="3" />
+    <device id="4" type="EfcJoint" name="l_ankle_l" 
+            enable="true" mode="PFH" dds_motor_index="4" />
+    <device id="5" type="EfcJoint" name="l_ankle_s" 
+            enable="true" mode="PFH" dds_motor_index="5" />
+
+    <device id="6" type="EfcJoint" name="r_hip_p" 
+            enable="true" mode="PFH" dds_motor_index="6" />
+    <device id="7" type="EfcJoint" name="r_hip_r" 
+            enable="true" mode="PFH" dds_motor_index="7" />
+    <device id="8" type="EfcJoint" name="r_hip_y" 
+            enable="true" mode="PFH" dds_motor_index="8" />
+    <device id="9" type="EfcJoint" name="r_knee_p" 
+            enable="true" mode="PFH" dds_motor_index="9" />
+    <device id="10" type="EfcJoint" name="r_ankle_l" 
+            enable="true" mode="PFH" dds_motor_index="10" />
+    <device id="11" type="EfcJoint" name="r_ankle_s" 
+            enable="true" mode="PFH" dds_motor_index="11" />
+
+    <device id="12" type="EfcJoint" name="l_shoulder_p" 
+            enable="true" mode="PFH" dds_motor_index="12" />
+    <device id="13" type="EfcJoint" name="l_shoulder_r" 
+            enable="true" mode="PFH" dds_motor_index="13" />
+    <device id="14" type="EfcJoint" name="l_shoulder_y" 
+            enable="true" mode="PFH" dds_motor_index="14" />
+    <device id="15" type="EfcJoint" name="l_elbow_p" 
+            enable="true" mode="PFH" dds_motor_index="15" />
+
+    <device id="16" type="EfcJoint" name="r_shoulder_p" 
+            enable="true" mode="PFH" dds_motor_index="16" />
+    <device id="17" type="EfcJoint" name="r_shoulder_r" 
+            enable="true" mode="PFH" dds_motor_index="17" />
+    <device id="18" type="EfcJoint" name="r_shoulder_y" 
+            enable="true" mode="PFH" dds_motor_index="18" />
+    <device id="19" type="EfcJoint" name="r_elbow_p" 
+            enable="true" mode="PFH" dds_motor_index="19" />
+
+    <device id="20" type="EfcJoint" name="waist_y" 
+            enable="true" mode="PFH" dds_motor_index="20" />
+
+    <device id="21" type="EfcImu" name="imu_hip" dds_imu_index="0" />
+
+  </bus>
+</bitbot>
