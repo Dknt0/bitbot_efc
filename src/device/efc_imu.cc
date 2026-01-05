@@ -11,24 +11,26 @@ EfcImu::EfcImu(pugi::xml_node const& device_node) : EfcDevice(device_node) {
   monitor_header_.headers = {"roll",  "pitch",  "yaw",    "acc_x", "acc_y",
                              "acc_z", "gyro_x", "gyro_y", "gyro_z"};
   monitor_data_.resize(monitor_header_.headers.size());
+  ConfigParser::ParseAttribute2ui(dds_imu_index_,
+                                  device_node.attribute("dds_imu_index"));
 }
 
 EfcImu::~EfcImu() {}
 
 void EfcImu::Input(const DdsInterface::Ptr dds_interface) {
-  auto low_state = dds_interface->GetRobotData();
+  auto this_imu = dds_interface->GetRobotData()->imu()[dds_imu_index_];
 
-  // roll_ = low_state->imu_state.rpy[0];
-  // pitch_ = low_state->imu_state.rpy[1];
-  // yaw_ = low_state->imu_state.rpy[2];
-  //
-  // acc_x_ = low_state->imu_state.acc[0];
-  // acc_y_ = low_state->imu_state.acc[1];
-  // acc_z_ = low_state->imu_state.acc[2];
-  //
-  // gyro_x_ = low_state->imu_state.gyro[0];
-  // gyro_y_ = low_state->imu_state.gyro[1];
-  // gyro_z_ = low_state->imu_state.gyro[2];
+  roll_ = this_imu.Roll();
+  pitch_ = this_imu.Pitch();
+  yaw_ = this_imu.Yaw();
+
+  acc_x_ = this_imu.A_x();
+  acc_y_ = this_imu.A_y();
+  acc_z_ = this_imu.A_z();
+
+  gyro_x_ = this_imu.W_x();
+  gyro_y_ = this_imu.W_y();
+  gyro_z_ = this_imu.W_z();
 }
 
 void EfcImu::Output(const DdsInterface::Ptr) {}

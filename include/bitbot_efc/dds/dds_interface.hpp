@@ -20,25 +20,19 @@ class DdsInterface {
  public:
   using Ptr = std::shared_ptr<DdsInterface>;
   DdsInterface(const pugi::xml_node& config_node) {
-    pugi::xml_node publisher_node = config_node.child("publisher");
     pugi::xml_node subscriber_node = config_node.child("subscriber");
-    int pub_domain_id = publisher_node.attribute("domain_id").as_int();
-    std::string pub_participant_name =
-        publisher_node.attribute("participant_name").as_string();
-    std::string pub_topic_name =
-        publisher_node.attribute("topic_name").as_string();
-    int sub_domain_id = subscriber_node.attribute("domain_id").as_int();
-    std::string sub_participant_name =
-        subscriber_node.attribute("participant_name").as_string();
-    std::string sub_topic_name =
-        subscriber_node.attribute("topic_name").as_string();
+    pugi::xml_node publisher_node = config_node.child("publisher");
 
     robot_data_subscriber_ =
         std::make_shared<bitbot::DdsSubscriber<RobotDataPubSubType>>(
-            sub_domain_id, sub_participant_name, sub_topic_name);
+            subscriber_node.attribute("domain_id").as_int(),
+            subscriber_node.attribute("participant_name").as_string(),
+            subscriber_node.attribute("topic_name").as_string());
     ctrl_cmd_publisher_ =
         std::make_shared<bitbot::DdsPublisher<RobotControlCommandPubSubType>>(
-            pub_domain_id, pub_participant_name, pub_topic_name);
+            publisher_node.attribute("domain_id").as_int(),
+            publisher_node.attribute("participant_name").as_string(),
+            publisher_node.attribute("topic_name").as_string());
     ctrl_cmd_msg_ = std::make_shared<RobotControlCommand>();
   }
 

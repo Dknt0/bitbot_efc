@@ -9,11 +9,7 @@ namespace bitbot {
 
 enum class EfcJointType {
   NONE = 0,
-  SerialPosition,
-  SerialTorque,
-  ParallelPosition,
-  ParallelTorque,
-  ParallelPTHybrid,
+  PositionForceHybrid,
 };
 
 class EfcJoint final : public EfcDevice {
@@ -25,7 +21,9 @@ class EfcJoint final : public EfcDevice {
 
   inline double GetActualVelocity() { return actual_velocity_; }
 
-  inline double GetActualTorque() { return actual_torque_; }
+  inline double GetActualCurrent() { return actual_current_; }
+
+  inline double GetEstimatedTorque() { return estimated_torque_; }
 
   inline void SetTargetPDGains(double p_gain, double d_gain) {
     p_gain_ = p_gain;
@@ -49,13 +47,16 @@ class EfcJoint final : public EfcDevice {
   bool enable_ = true;
 
   unsigned int dds_joint_index_;
+  double ct_scale_ = 1.0;
+  double current_limit_ = 0.0;
 
   double actual_position_ = 0.0;
   double actual_velocity_ = 0.0;
-  double actual_torque_ = 0.0;
+  double actual_current_ = 0.0;
+  double estimated_torque_ = 0.0;
 
   double target_position_ = 0.0;
-  double target_velocity_ = 0.0;
+  double target_velocity_ = 0.0;  // Not used for biped
   double target_torque_ = 0.0;
 
   double p_gain_ = 0.0;

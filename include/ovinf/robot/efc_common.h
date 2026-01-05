@@ -14,74 +14,76 @@ enum LeftRight {
 };
 
 enum MotorIdx {
-  HeadYawMotor = 0,
-  HeadPitchMotor = 1,
+  LHipPitchMotor = 0,
+  LHipRollMotor = 1,
+  LHipYawMotor = 2,
+  LKneePitchMotor = 3,
+  LAnkleLongMotor = 4,
+  LAnkleShortMotor = 5,
 
-  LShoulderPitchMotor = 2,
-  LShoulderRollMotor = 3,
-  LElbowPitchMotor = 4,
-  LElbowYawMotor = 5,
+  RHipPitchMotor = 6,
+  RHipRollMotor = 7,
+  RHipYawMotor = 8,
+  RKneePitchMotor = 9,
+  RAnkleLongMotor = 10,
+  RAnkleShortMotor = 11,
 
-  RShoulderPitchMotor = 6,
-  RShoulderRollMotor = 7,
-  RElbowPitchMotor = 8,
-  RElbowYawMotor = 9,
+  WaistMotor = 12,
 
-  WaistMotor = 10,
+  LShoulderPitchMotor = 13,
+  LShoulderRollMotor = 14,
+  LShoulderYawMotor = 15,
+  LElbowPitchMotor = 16,
+  LElbowYawMotor = 17,
 
-  LHipPitchMotor = 11,
-  LHipRollMotor = 12,
-  LHipYawMotor = 13,
-  LKneePitchMotor = 14,
-  LAnkleLongMotor = 15,
-  LAnkleShortMotor = 16,
+  RShoulderPitchMotor = 18,
+  RShoulderRollMotor = 19,
+  RShoulderYawMotor = 21,
+  RElbowPitchMotor = 21,
+  RElbowYawMotor = 22,
 
-  RHipPitchMotor = 17,
-  RHipRollMotor = 18,
-  RHipYawMotor = 19,
-  RKneePitchMotor = 20,
-  RAnkleLongMotor = 21,
-  RAnkleShortMotor = 22,
+  HeadYawMotor = 23,
 };
 
 enum JointIdx {
-  HeadYawJoint = 0,
-  HeadPitchJoint = 1,
+  LHipPitchJoint = 0,
+  LHipRollJoint = 1,
+  LHipYawJoint = 2,
+  LKneePitchJoint = 3,
+  LAnklePitchJoint = 4,
+  LAnkleRollJoint = 5,
 
-  LShoulderPitchJoint = 2,
-  LShoulderRollJoint = 3,
-  LElbowPitchJoint = 4,
-  LElbowYawJoint = 5,
+  RHipPitchJoint = 6,
+  RHipRollJoint = 7,
+  RHipYawJoint = 8,
+  RKneePitchJoint = 9,
+  RAnklePitchJoint = 10,
+  RAnkleRollJoint = 11,
 
-  RShoulderPitchJoint = 6,
-  RShoulderRollJoint = 7,
-  RElbowPitchJoint = 8,
-  RElbowYawJoint = 9,
+  WaistJoint = 12,
 
-  WaistJoint = 10,
+  LShoulderPitchJoint = 13,
+  LShoulderRollJoint = 14,
+  LShoulderYawJoint = 15,
+  LElbowPitchJoint = 16,
+  LElbowYawJoint = 17,
 
-  LHipPitchJoint = 11,
-  LHipRollJoint = 12,
-  LHipYawJoint = 13,
-  LKneePitchJoint = 14,
-  LAnklePitchJoint = 15,
-  LAnkleRollJoint = 16,
+  RShoulderPitchJoint = 18,
+  RShoulderRollJoint = 19,
+  RShoulderYawJoint = 21,
+  RElbowPitchJoint = 21,
+  RElbowYawJoint = 22,
 
-  RHipPitchJoint = 17,
-  RHipRollJoint = 18,
-  RHipYawJoint = 19,
-  RKneePitchJoint = 20,
-  RAnklePitchJoint = 21,
-  RAnkleRollJoint = 22,
+  HeadYawJoint = 23,
 };
 
 }  // namespace ovinf
 
 using KernelBus = bitbot::EfcBus;
 using ImuDevice = bitbot::EfcImu;
-using ImuPtr = ImuDevice *;
+using ImuPtr = ImuDevice*;
 using MotorDevice = bitbot::EfcJoint;
-using MotorPtr = MotorDevice *;
+using MotorPtr = MotorDevice*;
 using AnkleT = ovinf::EfcAnkle<float>;
 using AnklePtr = std::shared_ptr<AnkleT>;
 
@@ -89,7 +91,7 @@ struct UserData {};
 
 using Kernel =
     bitbot::EfcKernel<UserData, "LAnklePitchPos", "LAnkleRollPos",
-                          "RAnklePitchPos", "RAnkleRollPos", "LAnklePitchVel",
-                          "LAnkleRollVel", "RAnklePitchVel", "RAnkleRollVel">;
+                      "RAnklePitchPos", "RAnkleRollPos", "LAnklePitchVel",
+                      "LAnkleRollVel", "RAnklePitchVel", "RAnkleRollVel">;
 
 #endif  // !EFC_COMMON_HPP

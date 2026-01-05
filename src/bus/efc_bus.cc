@@ -21,6 +21,11 @@ void EfcBus::WriteBus() {
   for (auto& device : devices_) {
     device->Output(dds_interface_);
   }
+
+  dds_interface_->GetCtrlCmd()->timestamp() =
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::system_clock::now().time_since_epoch())
+          .count();
   dds_interface_->PublishJointCommand();
 }
 
@@ -32,6 +37,10 @@ void EfcBus::ReadBus() {
 }
 
 void EfcBus::UpdateDevices() {
+  auto ctrl_cmd = dds_interface_->GetCtrlCmd();
+  ctrl_cmd->emergency_stop() = false;
+  ctrl_cmd->power_on() = false;
+
   for (auto& device : devices_) {
     device->UpdateModel(dds_interface_);
   }

@@ -16,6 +16,7 @@ enum class CifxKernelState : uint32_t {
   POWER_ON = 100,
   POWER_ON_FINISH,
 };
+
 namespace bitbot {
 template <typename UserData, CTString... cts>
 class EfcKernel
@@ -53,6 +54,7 @@ class EfcKernel
         "power on", static_cast<StateId>(CifxKernelState::POWER_ON),
         [this](const bitbot::KernelInterface& kernel, auto& extra_data,
                UserData& user_data) {
+          // TODO: Find more reliable way
           if (dds_interface_->EnterCustomMode()) {
             this->EmitEvent(
                 static_cast<EventId>(CifxKernelEvent::POWER_ON_FINISH), 0);
@@ -74,10 +76,7 @@ class EfcKernel
   ~EfcKernel() = default;
 
  public:
-  void doStart() {
-    // dds_interface_->EnterCustomMode();
-    Logger().ConsoleLogger()->info("Kernel started.");
-  }
+  void doStart() { Logger().ConsoleLogger()->info("Kernel started."); }
 
   void doRun() {
     // Logger().ConsoleLogger()->info("Once.");
@@ -86,9 +85,10 @@ class EfcKernel
     std::chrono::high_resolution_clock::time_point last_time = this_time;
     std::chrono::high_resolution_clock::time_point end_time = this_time;
 
-    Logger().ConsoleLogger()->info("Waiting for system ready...");
+    Logger().ConsoleLogger()->info("Waiting for the first message...");
     dds_interface_->WaitingForSystemReady();
     this->busmanager_.UpdateDevices();
+    Logger().ConsoleLogger()->info("System initialized.");
 
     while (!this->kernel_config_data_.stop_flag) {
       this_time = std::chrono::high_resolution_clock::now();

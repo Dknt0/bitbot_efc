@@ -8,7 +8,7 @@ EfcJoint::EfcJoint(const pugi::xml_node& device_node) : EfcDevice(device_node) {
 
   monitor_header_.headers = {
       "mode",    "tar_q", "p_gain", "d_gain",
-      "tar_tau", "act_q", "act_dq", "act_tau",
+      "tar_tau", "act_q", "act_dq", "est_tau",
   };
   monitor_data_.resize(monitor_header_.headers.size());
 
@@ -17,23 +17,17 @@ EfcJoint::EfcJoint(const pugi::xml_node& device_node) : EfcDevice(device_node) {
   ConfigParser::ParseAttribute2b(enable_, device_node.attribute("enable"));
   ConfigParser::ParseAttribute2ui(dds_joint_index_,
                                   device_node.attribute("dds_joint_index"));
+  ConfigParser::ParseAttribute2d(ct_scale_, device_node.attribute("ct_scale"));
+  ConfigParser::ParseAttribute2d(current_limit_,
+                                 device_node.attribute("current_lim"));
 
   std::string mode_str;
   ConfigParser::ParseAttribute2s(mode_str, device_node.attribute("mode"));
-  if (mode_str == "SP") {
-    joint_type_ = EfcJointType::SerialPosition;
-  } else if (mode_str == "ST") {
-    joint_type_ = EfcJointType::SerialTorque;
-  } else if (mode_str == "PP") {
-    joint_type_ = EfcJointType::ParallelPosition;
-  } else if (mode_str == "PT") {
-    joint_type_ = EfcJointType::ParallelTorque;
-  } else if (mode_str == "PFPH") {
-    joint_type_ = EfcJointType::ParallelPTHybrid;
+  if (mode_str == "PFH") {
+    joint_type_ = EfcJointType::PositionForceHybrid;
   } else {
-    // RCLCPP_ERROR(rclcpp::get_logger("bitbot_efc"),
-    //              "Invalid joint mode: %s. Defaulting to NONE.",
-    //              mode_str.c_str());
+    Logger().ConsoleLogger()->error(
+        "Invalid joint mode: {}. Defaulting to NONE.", mode_str);
     joint_type_ = EfcJointType::NONE;
   }
 }
@@ -41,25 +35,11 @@ EfcJoint::EfcJoint(const pugi::xml_node& device_node) : EfcDevice(device_node) {
 EfcJoint::~EfcJoint() {}
 
 void EfcJoint::Input(const DdsInterface::Ptr dds_interface) {
-  auto low_state = dds_interface->GetRobotData();
-  // switch (joint_type_) {
-  //   case EfcJointType::SerialPosition:
-  //   case EfcJointType::SerialTorque:
-  //     actual_position_ = low_state->motor_state_serial[ros_joint_index_].q;
-  //     actual_velocity_ = low_state->motor_state_serial[ros_joint_index_].dq;
-  //     actual_torque_ =
-  //     low_state->motor_state_serial[ros_joint_index_].tau_est; break;
-  //   case EfcJointType::ParallelPosition:
-  //   case EfcJointType::ParallelTorque:
-  //   case EfcJointType::ParallelPTHybrid:
-  //     actual_position_ = low_state->motor_state_parallel[ros_joint_index_].q;
-  //     actual_velocity_ =
-  //     low_state->motor_state_parallel[ros_joint_index_].dq; actual_torque_ =
-  //         low_state->motor_state_parallel[ros_joint_index_].tau_est;
-  //     break;
-  //   default:
-  //     break;
-  // }
+  auto& this_motor = dds_interface->GetRobotData()->motors()[dds_joint_index_];
+  actual_position_ = this_motor.CurrentPosition();
+  actual_velocity_ = this_motor.CurrentVelocity();
+  actual_current_ = this_motor.CurrentCurrent();
+  estimated_torque_ = actual_current_ * ct_scale_;
 }
 
 void EfcJoint::Output(const DdsInterface::Ptr dds_interface) {
@@ -67,31 +47,11 @@ void EfcJoint::Output(const DdsInterface::Ptr dds_interface) {
     return;
   }
 
-  auto low_cmd = dds_interface->GetRobotData();
-
-  // switch (joint_type_) {
-  //   case EfcJointType::SerialPosition:
-  //   case EfcJointType::ParallelPosition:
-  //     low_cmd.motor_cmd[ros_joint_index_].q = target_position_;
-  //     low_cmd.motor_cmd[ros_joint_index_].kp = p_gain_;
-  //     low_cmd.motor_cmd[ros_joint_index_].kd = d_gain_;
-  //     low_cmd.motor_cmd[ros_joint_index_].tau = 0.0;
-  //     break;
-  //   case EfcJointType::SerialTorque:
-  //   case EfcJointType::ParallelTorque:
-  //     low_cmd.motor_cmd[ros_joint_index_].tau = target_torque_;
-  //     low_cmd.motor_cmd[ros_joint_index_].kp = 0.0;
-  //     low_cmd.motor_cmd[ros_joint_index_].kd = 0.0;
-  //     break;
-  //   case EfcJointType::ParallelPTHybrid:
-  //     low_cmd.motor_cmd[ros_joint_index_].q = target_position_;
-  //     low_cmd.motor_cmd[ros_joint_index_].kp = p_gain_;
-  //     low_cmd.motor_cmd[ros_joint_index_].kd = d_gain_;
-  //     low_cmd.motor_cmd[ros_joint_index_].tau = target_torque_;
-  //     break;
-  //   default:
-  //     break;
-  // }
+  auto& this_motor = dds_interface->GetCtrlCmd()->motors()[dds_joint_index_];
+  this_motor.TargetPosition() = target_position_;
+  this_motor.Kp() = p_gain_;
+  this_motor.Kd() = d_gain_;
+  this_motor.TargetTorque() = target_torque_;
 }
 
 void EfcJoint::UpdateRuntimeData() {
@@ -104,28 +64,26 @@ void EfcJoint::UpdateRuntimeData() {
   monitor_data_[4] = target_torque_;
   monitor_data_[5] = rad2deg * actual_position_;
   monitor_data_[6] = actual_velocity_;
-  monitor_data_[7] = actual_torque_;
+  monitor_data_[7] = estimated_torque_;
 }
 
 void EfcJoint::UpdateModel(const DdsInterface::Ptr dds_interface) {
-  // auto& low_cmd = dds_interface->GetLowCommand();
-  // // Set command type from ankle joint type
-  // if (ros_joint_index_ == 22) {
-  //   if (joint_type_ == EfcJointType::ParallelPosition ||
-  //       joint_type_ == EfcJointType::ParallelTorque ||
-  //       joint_type_ == EfcJointType::ParallelPTHybrid)
-  //     low_cmd.cmd_type = efc_interface::msg::LowCmd::CMD_TYPE_PARALLEL;
-  //   else
-  //     low_cmd.cmd_type = efc_interface::msg::LowCmd::CMD_TYPE_SERIAL;
-  // }
-  //
-  // low_cmd.motor_cmd[ros_joint_index_].mode = 0;
-  // low_cmd.motor_cmd[ros_joint_index_].q = 0.0;
-  // low_cmd.motor_cmd[ros_joint_index_].dq = 0.0;
-  // low_cmd.motor_cmd[ros_joint_index_].tau = 0.0;
-  // low_cmd.motor_cmd[ros_joint_index_].kd = 0.0;
-  // low_cmd.motor_cmd[ros_joint_index_].kd = 0.0;
-  // low_cmd.motor_cmd[ros_joint_index_].weight = 0.0;
+  auto this_motor = dds_interface->GetCtrlCmd()->motors()[dds_joint_index_];
+  this_motor.enable() = enable_;
+  this_motor.ModelId() = dds_joint_index_;
+  this_motor.CurrentLimit() = current_limit_;
+
+  // Ask enginner about this
+  this_motor.mode() = 0;
+  this_motor.action() = 0;
+
+  // Init control target
+  this_motor.TargetPosition() = 0.0;
+  this_motor.Kp() = 0.0;
+  this_motor.Kd() = 0.0;
+  this_motor.TargetTorque() = 0.0;
+  this_motor.TargetVelocity() = 0.0;
+  this_motor.TargetCurrent() = 0.0;
 }
 
 }  // namespace bitbot

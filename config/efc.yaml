@@ -1,8 +1,8 @@
 RobotConfig:
   robot_name: "booster"
   type: "ros2"
-  joint_size: 21
-  motor_size: 21
+  joint_size: 24
+  motor_size: 24
   switching_time: 0.50
   joint_names:
     - "l_hip_p"
@@ -17,15 +17,18 @@ RobotConfig:
     - "r_knee"
     - "r_ankle_p"
     - "r_ankle_r"
+    - "waist_y"
     - "l_shoulder_p"
     - "l_shoulder_r"
     - "l_shoulder_y"
     - "l_elbow_p"
+    - "l_elbow_y"
     - "r_shoulder_p"
     - "r_shoulder_r"
     - "r_shoulder_y"
     - "r_elbow_p"
-    - "waist"
+    - "r_elbow_y"
+    - "head_y"
   motor_names:
     - "l_hip_p"
     - "l_hip_r"
@@ -39,15 +42,18 @@ RobotConfig:
     - "r_knee"
     - "r_ankle_l"
     - "r_ankle_s"
+    - "waist_y"
     - "l_shoulder_p"
     - "l_shoulder_r"
     - "l_shoulder_y"
     - "l_elbow_p"
+    - "l_elbow_y"
     - "r_shoulder_p"
     - "r_shoulder_r"
     - "r_shoulder_y"
     - "r_elbow_p"
-    - "waist"
+    - "r_elbow_y"
+    - "head_y"
 
   motor_direction:
     l_hip_p: 1
@@ -62,15 +68,18 @@ RobotConfig:
     r_knee: 1
     r_ankle_l: 1
     r_ankle_s: 1
-    waist: 1
+    waist_y: 1
     l_shoulder_p: 1
     l_shoulder_r: 1
     l_shoulder_y: 1
     l_elbow_p: 1
+    l_elbow_y: 1
     r_shoulder_p: 1
     r_shoulder_r: 1
     r_shoulder_y: 1
     r_elbow_p: 1
+    r_elbow_y: 1
+    head_y: 1
 
   ankle_left:
     l_bar1: 0.045
@@ -103,33 +112,41 @@ RobotConfig:
     log_dir: "/home/ivan/Project/booster_ws/src/bitbot_booster/log/extra"
     motor_pos_filter:
       type: "PassThrough"
-      lower_bound: [
-                    -3.14, -3.14, -3.14, -3.14,
-                    -3.14, -3.14, -3.14, -3.14,
-                    -3.14,
-                    -3.14, -3.14, -3.14, -3.14, -3.14, -3.14,
-                    -3.14, -3.14, -3.14, -3.14, -3.14, -3.14,]
+      lower_bound: [ 
+                     -3.14, -3.14, -3.14, -3.14, -3.14, -3.14,
+                     -3.14, -3.14, -3.14, -3.14, -3.14, -3.14,
+                     -3.14,
+                     -3.14, -3.14, -3.14, -3.14, -3.14,
+                     -3.14, -3.14, -3.14, -3.14, -3.14,
+                     -3.14,
+                   ]
       upper_bound: [
-                    3.14, 3.14, 3.14, 3.14,
-                    3.14, 3.14, 3.14, 3.14,
-                    3.14,
-                    3.14, 3.14, 3.14, 3.14, 3.14, 3.14,
-                    3.14, 3.14, 3.14, 3.14, 3.14, 3.14,] 
+                     3.14, 3.14, 3.14, 3.14, 3.14, 3.14,
+                     3.14, 3.14, 3.14, 3.14, 3.14, 3.14,
+                     3.14,
+                     3.14, 3.14, 3.14, 3.14, 3.14,
+                     3.14, 3.14, 3.14, 3.14, 3.14,
+                     3.14,
+                   ]
     motor_vel_filter:
       type: "Mean"
       history_length: 3
       lower_bound: [
-                    -50, -50, -50, -50,
-                    -50, -50, -50, -50,
-                    -50,
-                    -50, -50, -50, -50, -50, -50,
-                    -50, -50, -50, -50, -50, -50, ] 
+                     -50, -50, -50, -50, -50, -50,
+                     -50, -50, -50, -50, -50, -50,
+                     -50,
+                     -50, -50, -50, -50, -50,
+                     -50, -50, -50, -50, -50,
+                     -50,
+                   ]
       upper_bound: [
-                    50, 50, 50, 50,
-                    50, 50, 50, 50,
-                    50,
-                    50, 50, 50, 50, 50, 50,
-                    50, 50, 50, 50, 50, 50, ] 
+                     50, 50, 50, 50, 50, 50,
+                     50, 50, 50, 50, 50, 50,
+                     50,
+                     50, 50, 50, 50, 50,
+                     50, 50, 50, 50, 50,
+                     50,
+                   ]
     ang_vel_filter:
       type: "PassThrough"
       upper_bound: [100.0, 100.0, 100.0]
@@ -157,15 +174,18 @@ RobotConfig:
       r_knee: 1
       r_ankle_l: 1
       r_ankle_s: 1
-      waist: 1
+      waist_y: 1
       l_shoulder_p: 1
       l_shoulder_r: 1
       l_shoulder_y: 1
       l_elbow_p: 1
+      l_elbow_y: 1
       r_shoulder_p: 1
       r_shoulder_r: 1
       r_shoulder_y: 1
       r_elbow_p: 1
+      r_elbow_y: 1
+      head_y: 1
     motor_upper_limit:  # rad
       l_hip_p: 1
       l_hip_r: 1
@@ -179,15 +199,18 @@ RobotConfig:
       r_knee: 1
       r_ankle_l: 1
       r_ankle_s: 1
-      waist: 1
+      waist_y: 1
       l_shoulder_p: 1
       l_shoulder_r: 1
       l_shoulder_y: 1
       l_elbow_p: 1
+      l_elbow_y: 1
       r_shoulder_p: 1
       r_shoulder_r: 1
       r_shoulder_y: 1
       r_elbow_p: 1
+      r_elbow_y: 1
+      head_y: 1
     motor_lower_limit:  # rad
       l_hip_p: 1
       l_hip_r: 1
@@ -201,15 +224,18 @@ RobotConfig:
       r_knee: 1
       r_ankle_l: 1
       r_ankle_s: 1
-      waist: 1
+      waist_y: 1
       l_shoulder_p: 1
       l_shoulder_r: 1
       l_shoulder_y: 1
       l_elbow_p: 1
+      l_elbow_y: 1
       r_shoulder_p: 1
       r_shoulder_r: 1
       r_shoulder_y: 1
       r_elbow_p: 1
+      r_elbow_y: 1
+      head_y: 1
 
   init_pos:
     duration: 1.5
@@ -226,15 +252,18 @@ RobotConfig:
       r_knee: 1
       r_ankle_p: 1
       r_ankle_r: 1
-      waist: 1
+      waist_y: 1
       l_shoulder_p: 1
       l_shoulder_r: 1
       l_shoulder_y: 1
       l_elbow_p: 1
+      l_elbow_y: 1
       r_shoulder_p: 1
       r_shoulder_r: 1
       r_shoulder_y: 1
       r_elbow_p: 1
+      r_elbow_y: 1
+      head_y: 1
 
     p_gains: &default_p_gains
       l_hip_p: 1
@@ -249,15 +278,18 @@ RobotConfig:
       r_knee: 1
       r_ankle_p: 1
       r_ankle_r: 1
-      waist: 1
+      waist_y: 1
       l_shoulder_p: 1
       l_shoulder_r: 1
       l_shoulder_y: 1
       l_elbow_p: 1
+      l_elbow_y: 1
       r_shoulder_p: 1
       r_shoulder_r: 1
       r_shoulder_y: 1
       r_elbow_p: 1
+      r_elbow_y: 1
+      head_y: 1
 
     d_gains: &default_d_gains
       l_hip_p: 1
@@ -272,15 +304,18 @@ RobotConfig:
       r_knee: 1
       r_ankle_p: 1
       r_ankle_r: 1
-      waist: 1
+      waist_y: 1
       l_shoulder_p: 1
       l_shoulder_r: 1
       l_shoulder_y: 1
       l_elbow_p: 1
+      l_elbow_y: 1
       r_shoulder_p: 1
       r_shoulder_r: 1
       r_shoulder_y: 1
       r_elbow_p: 1
+      r_elbow_y: 1
+      head_y: 1
 
   zero_pos:
     duration: 1.0
@@ -289,32 +324,13 @@ RobotConfig:
     d_gains: *default_d_gains
 
   policy_standing: &default_policy
-    controller_type: "LEG_WAIST"
+    controller_type: "LEG_waist_y"
     p_gains: *default_p_gains
     d_gains: *default_d_gains
     default_position: *defult_init_pos
     decimation: 10
     target_pos_filter: &default_target_pos_filter
-      type: "LowPass"
-      # type: "None"
-      upper_bound: [
-                    50, 50, 50, 50,
-                    50, 50, 50, 50,
-                    50,
-                    50, 50, 50, 50, 50, 50,
-                    50, 50, 50, 50, 50, 50, ] 
-      lower_bound: [
-                    -50, -50, -50, -50,
-                    -50, -50, -50, -50,
-                    -50,
-                    -50, -50, -50, -50, -50, -50,
-                    -50, -50, -50, -50, -50, -50, ] 
-      alpha: [
-              0.5, 0.5, 0.5, 0.5,
-              0.5, 0.5, 0.5, 0.5,
-              0.5,
-              0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
-              0.5, 0.5, 0.5, 0.5, 0.5, 0.5, ]
+      type: "None"
 
     inference:
       policy_type: "HumanoidStand"
@@ -345,7 +361,7 @@ RobotConfig:
       stick_to_core: 5
 
       policy_joint_names:
-        - "waist"
+        - "waist_y"
         - "l_hip_p"
         - "l_hip_r"
         - "l_hip_y"
@@ -360,7 +376,7 @@ RobotConfig:
         - "r_ankle_r"
 
       policy_default_position:
-        waist: 0.0
+        waist_y: 0.0
         l_hip_p: -0.34
         l_hip_r: 0.0
         l_hip_y: 0.0
@@ -375,179 +391,4 @@ RobotConfig:
         r_ankle_r: 0.0
 
   policy_walking:
-    controller_type: "LEG_ONLY"
-    p_gains: *default_p_gains
-    d_gains: *default_d_gains
-    default_position: *defult_init_pos
-    decimation: 10
-    target_pos_filter: *default_target_pos_filter
-
-    inference:
-      policy_type: "Locomotion"
-      use_absolute_clock: true
-      control_period: 0.02
-      model_path: "/home/ivan/Project/bitbot_efc/checkpoint/robust_beta.onnx"
-      obs_buffer_size: 15
-
-      log_data: true
-      log_dir: "/home/ivan/Project/booster_ws/src/bitbot_booster/log/policy"
-      log_name: "walking"
-
-      device: "CPU"
-      cycle_time: 0.80
-      phase_offset_left: 0.5
-      phase_offset_right: 0.0
-      single_obs_size: 47
-      action_size: 12
-      action_scale: 0.25
-      obs_scales:
-        ang_vel: 1.0
-        lin_vel: 2.0
-        command: 1.0
-        dof_pos: 1.0
-        dof_vel: 0.05
-        proj_gravity: 1.0
-      clip_action: 18.0
-      realtime: false
-      stick_to_core: 6
-
-      policy_joint_names:
-        - "l_hip_p"
-        - "l_hip_r"
-        - "l_hip_y"
-        - "l_knee"
-        - "l_ankle_p"
-        - "l_ankle_r"
-        - "r_hip_p"
-        - "r_hip_r"
-        - "r_hip_y"
-        - "r_knee"
-        - "r_ankle_p"
-        - "r_ankle_r"
-
-      policy_default_position:
-        l_hip_p: -0.2
-        l_hip_r: 0.0
-        l_hip_y: 0.0
-        l_knee: 0.4
-        l_ankle_p: -0.25
-        l_ankle_r: 0.0
-        r_hip_p: -0.2
-        r_hip_r: 0.0
-        r_hip_y: 0.0
-        r_knee: 0.4
-        r_ankle_p: -0.25
-        r_ankle_r: 0.0
-
   policy_robust:
-    controller_type: "LEG_WAIST"
-    p_gains:
-      head_y: 40
-      head_p: 20
-      l_shoulder_p: 20
-      l_shoulder_r: 20
-      l_elbow_p: 20
-      l_elbow_y: 20
-      r_shoulder_p: 20
-      r_shoulder_r: 20
-      r_elbow_p: 20
-      r_elbow_y: 20
-      waist: 200
-
-      l_hip_p: 125
-      l_hip_r: 125
-      l_hip_y: 125
-      l_knee: 125
-      l_ankle_p: 6
-      l_ankle_r: 10
-      r_hip_p: 125
-      r_hip_r: 125
-      r_hip_y: 125
-      r_knee: 125
-      r_ankle_p: 6
-      r_ankle_r: 10
-
-    d_gains:
-      head_y: 0.2
-      head_p: 0.2
-      l_shoulder_p: 0.5
-      l_shoulder_r: 0.5
-      l_elbow_p: 0.5
-      l_elbow_y: 0.5
-      r_shoulder_p: 0.5
-      r_shoulder_r: 0.5
-      r_elbow_p: 0.5
-      r_elbow_y: 0.5
-      waist: 5
-      l_hip_p: 3
-      l_hip_r: 3
-      l_hip_y: 3
-      l_knee: 3
-      l_ankle_p: 1
-      l_ankle_r: 1
-      r_hip_p: 3
-      r_hip_r: 3
-      r_hip_y: 3
-      r_knee: 3
-      r_ankle_p: 1
-      r_ankle_r: 1
-    default_position: *defult_init_pos
-    decimation: 10
-    target_pos_filter: *default_target_pos_filter
-
-    inference:
-      policy_type: "Humanoid"
-      use_absolute_clock: true
-      control_period: 0.02
-      model_path: "/home/ivan/Project/bitbot_efc/checkpoint/robust_beta.onnx"
-      obs_buffer_size: 10
-
-      log_data: true
-      log_dir: "/home/ivan/Project/booster_ws/src/bitbot_booster/log/policy"
-      log_name: "robust"
-
-      device: "CPU"
-      cycle_time: 0.8
-      single_obs_size: 50
-      action_size: 13
-      action_scale: 0.25
-      obs_scales:
-        ang_vel: 1.0
-        lin_vel: 2.0
-        command: 1.0
-        dof_pos: 1.0
-        dof_vel: 0.05
-        proj_gravity: 1.0
-      clip_action: 18.0
-      realtime: false
-      stick_to_core: 5
-
-      policy_joint_names:
-        - "waist"
-        - "l_hip_p"
-        - "l_hip_r"
-        - "l_hip_y"
-        - "l_knee"
-        - "l_ankle_p"
-        - "l_ankle_r"
-        - "r_hip_p"
-        - "r_hip_r"
-        - "r_hip_y"
-        - "r_knee"
-        - "r_ankle_p"
-        - "r_ankle_r"
-
-      policy_default_position:
-        waist: 0.0
-        l_hip_p: -0.2
-        l_hip_r: 0.0
-        l_hip_y: 0.0
-        l_knee: 0.4
-        l_ankle_p: -0.25
-        l_ankle_r: 0.0
-        r_hip_p: -0.2
-        r_hip_r: 0.0
-        r_hip_y: 0.0
-        r_knee: 0.4
-        r_ankle_p: -0.25
-        r_ankle_r: 0.0

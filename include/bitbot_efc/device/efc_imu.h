@@ -34,6 +34,8 @@ class EfcImu final : public EfcDevice {
   virtual void UpdateModel(const DdsInterface::Ptr dds_interface) final;
   virtual void UpdateRuntimeData() final;
 
+  unsigned int dds_imu_index_ = 0;
+
   double roll_ = 0;
   double pitch_ = 0;
   double yaw_ = 0;

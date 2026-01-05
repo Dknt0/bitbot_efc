@@ -15,7 +15,6 @@ class EfcBus : public BusManagerTpl<EfcBus, EfcDevice> {
 
   void WriteBus();
   void ReadBus();
-  // TODO: Is this needed?
   void UpdateDevices();
 
   inline void SetInterface(const DdsInterface::Ptr dds_interface) {
