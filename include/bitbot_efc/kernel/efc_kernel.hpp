@@ -54,8 +54,7 @@ class EfcKernel
         "power on", static_cast<StateId>(CifxKernelState::POWER_ON),
         [this](const bitbot::KernelInterface& kernel, auto& extra_data,
                UserData& user_data) {
-          // TODO: Find more reliable way
-          if (dds_interface_->EnterCustomMode()) {
+          if (dds_interface_->PowerOn()) {
             this->EmitEvent(
                 static_cast<EventId>(CifxKernelEvent::POWER_ON_FINISH), 0);
           }
@@ -122,7 +121,7 @@ class EfcKernel
       }
     }
 
-    dds_interface_->EnterDampingMode();
+    dds_interface_->ShutDown();
   }
 
  private:

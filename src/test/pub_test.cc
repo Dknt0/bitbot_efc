@@ -19,13 +19,14 @@ int main() {
           sub_domain_id, sub_participant_name.data(), sub_topic_name.data());
 
   auto robot_data_msg = std::make_shared<RobotData>();
+  size_t counter = 0;
 
   while (true) {
     if (subscriber->MessageAvailable()) {
       auto cmd_msg = subscriber->GetMessage();
       for (size_t i = 0; i < motor_count; ++i) {
-        auto data_motor = robot_data_msg->motors()[i];
-        auto cmd_motor = cmd_msg->motors()[i];
+        auto& data_motor = robot_data_msg->motors()[i];
+        auto& cmd_motor = cmd_msg->motors()[i];
         float last_position = data_motor.CurrentPosition();
 
         // Fake dynamics
@@ -34,7 +35,7 @@ int main() {
             cmd_motor.TargetVelocity();  // 500 Hz update
         data_motor.CurrentPosition() = cmd_motor.TargetPosition();
       }
-      std::cout << "Received RobotControlCommand." << std::endl;
+      std::cout << "Received RobotControlCommand. " << counter++ << std::endl;
     }
     robot_data_msg->timestamp() = static_cast<uint64_t>(
         std::chrono::duration_cast<std::chrono::milliseconds>(

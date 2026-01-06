@@ -23,22 +23,22 @@ class DdsInterface {
     pugi::xml_node subscriber_node = config_node.child("subscriber");
     pugi::xml_node publisher_node = config_node.child("publisher");
 
-    robot_data_subscriber_ =
-        std::make_shared<bitbot::DdsSubscriber<RobotDataPubSubType>>(
-            subscriber_node.attribute("domain_id").as_int(),
-            subscriber_node.attribute("participant_name").as_string(),
-            subscriber_node.attribute("topic_name").as_string());
-    ctrl_cmd_publisher_ =
-        std::make_shared<bitbot::DdsPublisher<RobotControlCommandPubSubType>>(
-            publisher_node.attribute("domain_id").as_int(),
-            publisher_node.attribute("participant_name").as_string(),
-            publisher_node.attribute("topic_name").as_string());
+    robot_data_subscriber_ = std::make_shared<SubscriberType>(
+        subscriber_node.attribute("domain_id").as_int(),
+        subscriber_node.attribute("participant_name").as_string(),
+        subscriber_node.attribute("topic_name").as_string());
+    ctrl_cmd_publisher_ = std::make_shared<PublisherType>(
+        publisher_node.attribute("domain_id").as_int(),
+        publisher_node.attribute("participant_name").as_string(),
+        publisher_node.attribute("topic_name").as_string());
     ctrl_cmd_msg_ = std::make_shared<RobotControlCommand>();
   }
 
   ~DdsInterface() {}
 
-  void PublishJointCommand() { ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_); }
+  void PublishJointCommand() {
+    if (publishing_enabled_.load()) ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
+  }
 
   SubscriberType::MsgPtr GetRobotData() { return robot_data_msg_; }
 
@@ -56,9 +56,36 @@ class DdsInterface {
     system_ready_.store(true);
   }
 
-  bool EnterDampingMode() { return true; }
+  bool EnterDampingMode() {
+    for (auto& motor_cmd : ctrl_cmd_msg_->motors()) {
+      motor_cmd.TargetPosition() = 0.0;
+      motor_cmd.TargetVelocity() = 0.0;
+      motor_cmd.TargetTorque() = 0.0;
+      motor_cmd.TargetCurrent() = 0.0;
+      motor_cmd.Kp() = 0.0;
+      motor_cmd.Kd() = 1.0;
+    }
+    ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
+    return true;
+  }
 
-  bool EnterCustomMode() { return true; }
+  bool ShutDown() {
+    for (auto& motor_cmd : ctrl_cmd_msg_->motors()) {
+      motor_cmd.TargetPosition() = 0.0;
+      motor_cmd.TargetVelocity() = 0.0;
+      motor_cmd.TargetTorque() = 0.0;
+      motor_cmd.TargetCurrent() = 0.0;
+      motor_cmd.Kp() = 0.0;
+      motor_cmd.Kd() = 0.0;
+    }
+    ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
+    return true;
+  }
+
+  bool PowerOn() {
+    publishing_enabled_.store(true);
+    return true;
+  }
 
  private:
   // DDS members
@@ -69,6 +96,7 @@ class DdsInterface {
   PublisherType::MsgPtr ctrl_cmd_msg_{nullptr};
 
   std::atomic_bool system_ready_{false};
+  std::atomic_bool publishing_enabled_{false};
 };
 
 }  // namespace bitbot

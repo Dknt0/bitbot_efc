@@ -55,7 +55,6 @@ class InitPosController : public ControllerBase<float> {
       robot_->Executor()->JointTargetPosition() = temp_target;
       robot_->Executor()->JointTargetPGain() = p_gains_;
       robot_->Executor()->JointTargetDGain() = d_gains_;
-      ComputeJointPd();
     }
   }
 

@@ -312,8 +312,7 @@ class RobotEfc : public RobotBase<float> {
     }
 
     virtual bool ExecuteMotorCurrent() final {
-      throw std::runtime_error(
-          "ExecuteMotorCurrent is not supported in mujoco");
+      throw std::runtime_error("ExecuteMotorCurrent is not supported");
       return false;
     }
 

@@ -4,14 +4,14 @@
 
 int main() {
   constexpr int pub_domain_id{21};
-  constexpr std::string_view pub_participant_name{"TestSubscriber"};
+  constexpr std::string_view pub_participant_name{"TestPublisher"};
   constexpr std::string_view pub_topic_name{"RobotControlCommandTopic"};
   auto publisher =
       std::make_shared<bitbot::DdsPublisher<RobotControlCommandPubSubType>>(
           pub_domain_id, pub_participant_name.data(), pub_topic_name.data());
 
   constexpr int sub_domain_id{20};
-  constexpr std::string_view sub_participant_name{"TestPublisher"};
+  constexpr std::string_view sub_participant_name{"TestSubscriber"};
   constexpr std::string_view sub_topic_name{"RobotDataTopic"};
   auto subscriber =
       std::make_shared<bitbot::DdsSubscriber<RobotDataPubSubType>>(

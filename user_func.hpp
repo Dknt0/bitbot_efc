@@ -9,8 +9,8 @@
 #include <ctime>
 #include <memory>
 
-#include "controller/init_pos.hpp"
-#include "controller/policy_controller.hpp"
+#include "ovinf/controller/init_pos.hpp"
+#include "ovinf/controller/policy_controller_factory.hpp"
 #include "ovinf/robot/efc_common.h"
 #include "ovinf/robot/robot_efc.hpp"
 using RobotT = ovinf::RobotEfc;
@@ -61,11 +61,13 @@ class MakeBitbotEverywhere {
         robot_, config["RobotConfig"]["init_pos"]);
 
     // Policy net
-    standing_controller_ = std::make_shared<ovinf::PolicyController>(
-        robot_, config["RobotConfig"]["policy_standing"]);
-    walking_controller_ = std::make_shared<ovinf::PolicyController>(
-        robot_, config["RobotConfig"]["policy_standing"]);
-    robust_controller_ = std::make_shared<ovinf::PolicyController>(
+    standing_controller_ =
+        ovinf::PolicyControllerFactory::CreatePolicyController(
+            robot_, config["RobotConfig"]["policy_standing"]);
+    walking_controller_ =
+        ovinf::PolicyControllerFactory::CreatePolicyController(
+            robot_, config["RobotConfig"]["policy_standing"]);
+    robust_controller_ = ovinf::PolicyControllerFactory::CreatePolicyController(
         robot_, config["RobotConfig"]["policy_standing"]);
     current_policy_controller_ = standing_controller_;
     target_policy_controller_ = standing_controller_;
@@ -261,7 +263,7 @@ class MakeBitbotEverywhere {
           robot_->Observer()->Update();
           init_pos_controller_->Step();
           target_policy_controller_->WarmUp();
-          robot_->Executor()->ExecuteJointTorque();
+          robot_->Executor()->ExecuteJointPosition();
         },
         {Events::RunPolicy});
 
@@ -272,7 +274,7 @@ class MakeBitbotEverywhere {
           robot_->Observer()->Update();
           current_policy_controller_->GetCommand() = command_;
           current_policy_controller_->Step();
-          robot_->Executor()->ExecuteJointTorque();
+          robot_->Executor()->ExecuteJointPosition();
         },
         {Events::VeloxDecrease, Events::VeloxIncrease, Events::VeloyDecrease,
          Events::VeloyIncrease, Events::VelowIncrease, Events::VelowDecrease,
@@ -298,7 +300,7 @@ class MakeBitbotEverywhere {
             current_policy_controller_->GetCommand() = command_;
             current_policy_controller_->Step();
             target_policy_controller_->WarmUp();
-            robot_->Executor()->ExecuteJointTorque();
+            robot_->Executor()->ExecuteJointPosition();
           } else {
             switching_flag_ = false;
             kernel.EmitEvent(Events::PolicySwitch, 0);
@@ -322,11 +324,11 @@ class MakeBitbotEverywhere {
   RobotT::Ptr robot_;
   ovinf::InitPosController::Ptr init_pos_controller_;
 
-  ovinf::PolicyController::Ptr standing_controller_ = nullptr;
-  ovinf::PolicyController::Ptr walking_controller_ = nullptr;
-  ovinf::PolicyController::Ptr robust_controller_ = nullptr;
-  ovinf::PolicyController::Ptr current_policy_controller_ = nullptr;
-  ovinf::PolicyController::Ptr target_policy_controller_ = nullptr;
+  ovinf::PolicyControllerBase::Ptr standing_controller_ = nullptr;
+  ovinf::PolicyControllerBase::Ptr walking_controller_ = nullptr;
+  ovinf::PolicyControllerBase::Ptr robust_controller_ = nullptr;
+  ovinf::PolicyControllerBase::Ptr current_policy_controller_ = nullptr;
+  ovinf::PolicyControllerBase::Ptr target_policy_controller_ = nullptr;
 
   bool switching_flag_ = false;
   double switching_time_;

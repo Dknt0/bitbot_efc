@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <bitbot>
   <logger path="/home/ivan/Project/booster_ws/src/bitbot_booster/log" level="debug"/>
-  <publiser domain_id="21" part_name="Participant_Publisher"
+  <publisher domain_id="21" participant_name="Participant_Publisher"
             topic_name="RobotControlCommandTopic" />
-  <subscriber domain_id="20" part_name="Participant_Subscriber"
+  <subscriber domain_id="20" participant_name="Participant_Subscriber"
             topic_name="RobotDataTopic" />
   <backend port="12888" settings_file="./backend.json"/>
   <bus>
