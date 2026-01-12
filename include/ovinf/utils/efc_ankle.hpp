@@ -33,7 +33,7 @@ class EfcAnkle {
     Vector3 r_op = {0, 0, -0.05};
   };
 
-  EfcAnkle(const AnkleParameters &params, const T threshold = 1e-6)
+  EfcAnkle(const AnkleParameters& params, const T threshold = 1e-6)
       : params_(params), threshold_(threshold) {
     l_rod1_ = params_.l_rod1;
     l_bar1_ = params_.l_bar1;
@@ -69,16 +69,16 @@ class EfcAnkle {
     Vector3 r_c1 = T_of * (this->r_fc1_);
     Vector3 r_c2 = T_of * (this->r_fc2_);
 
-    T a1 = (this->r_a1_ - r_c1)(0);
-    T b1 = (r_c1 - this->r_a1_)(2);
+    T a1 = (this->r_a1_ - r_c1)(1);
+    T b1 = (this->r_a1_ - r_c1)(2);
     T c1 = (-std::pow(this->l_rod1_, 2) + std::pow(this->l_bar1_, 2) +
-            std::pow((r_c1 - this->r_a1_).norm(), 2)) /
+            std::pow((this->r_a1_ - r_c1).norm(), 2)) /
            (2 * this->l_bar1_);
 
-    T a2 = (this->r_a2_ - r_c2)(0);
-    T b2 = (r_c2 - this->r_a2_)(2);
-    T c2 = (-std::pow(this->l_rod2_, 2) + std::pow(this->l_bar2_, 2) +
-            std::pow((r_c2 - this->r_a2_).norm(), 2)) /
+    T a2 = (this->r_a2_ - r_c2)(1);
+    T b2 = (this->r_a2_ - r_c2)(2);
+    T c2 = -(-std::pow(this->l_rod2_, 2) + std::pow(this->l_bar2_, 2) +
+             std::pow((this->r_a2_ - r_c2).norm(), 2)) /
            (2 * this->l_bar2_);
 
     Vector2 theta_res(2);
@@ -88,7 +88,7 @@ class EfcAnkle {
                               (a1 * a1 + b1 * b1) * (c1 * c1 - a1 * a1))) /
         (a1 * a1 + b1 * b1));
     theta_res(1, 0) = std::asin(
-        (-b2 * c2 + std::sqrt(b2 * b2 * c2 * c2 -
+        (-b2 * c2 - std::sqrt(b2 * b2 * c2 * c2 -
                               (a2 * a2 + b2 * b2) * (c2 * c2 - a2 * a2))) /
         (a2 * a2 + b2 * b2));
 
@@ -106,9 +106,9 @@ class EfcAnkle {
   void ComputeJacobian(const T pitch, const T roll, const T theta1,
                        const T theta2) {
     // Joint B position
-    Vector3 r_b1 = this->r_a1_ + Matrix3(AngleAxis(theta1, Vector3::UnitY())) *
+    Vector3 r_b1 = this->r_a1_ + Matrix3(AngleAxis(theta1, Vector3::UnitX())) *
                                      (this->r_b1_0_ - this->r_a1_);
-    Vector3 r_b2 = this->r_a2_ + Matrix3(AngleAxis(theta2, Vector3::UnitY())) *
+    Vector3 r_b2 = this->r_a2_ + Matrix3(AngleAxis(theta2, Vector3::UnitX())) *
                                      (this->r_b2_0_ - this->r_a2_);
 
     Isometry3 T_of = Isometry3(AngleAxis(pitch, Vector3::UnitY())) * T_op_0_ *
@@ -129,8 +129,8 @@ class EfcAnkle {
     Vector3 s_31 = Vector3::UnitY();
     Vector3 s_32 = Vector3::UnitX();
 
-    Vector3 s_11 = Vector3::UnitY();
-    Vector3 s_21 = Vector3::UnitY();
+    Vector3 s_11 = Vector3::UnitX();
+    Vector3 s_21 = Vector3::UnitX();
 
     Matrix3 Ry_pitch(AngleAxis(pitch, Vector3::UnitY()));
 
@@ -185,6 +185,8 @@ class EfcAnkle {
         break;
       } else {
         Vector2 x_c_k(this->last_pitch_, this->last_roll_);
+        // Error clip to avoid divergence
+        err = err.cwiseMin(0.6).cwiseMax(-0.6);
         x_c_k -= this->J_c_.inverse() * err;
 
         this->last_pitch_ = x_c_k(0, 0);
@@ -216,22 +218,22 @@ class EfcAnkle {
 
   class PDTargetSolverInput {
    public:
-    Vector2 serial_kp;
-    Vector2 serial_kd;
-    Vector2 serial_torque;
-    Vector2 parallel_q;
-    Vector2 parallel_dq;
+    Vector2 serial_kp = Vector2::Zero();
+    Vector2 serial_kd = Vector2::Zero();
+    Vector2 serial_torque = Vector2::Zero();
+    Vector2 parallel_q = Vector2::Zero();
+    Vector2 parallel_dq = Vector2::Zero();
   };
 
   class PDTargetSolverOutput {
    public:
-    Vector2 parrel_target_pos = Vector2::Zero();
-    Vector2 parrel_kp = Vector2::Zero();
-    Vector2 parrel_kd = Vector2::Zero();
+    Vector2 parallel_target_pos = Vector2::Zero();
+    Vector2 parallel_kp = Vector2::Zero();
+    Vector2 parallel_kd = Vector2::Zero();
     Vector2 feedforward_torque = Vector2::Zero();
   };
 
-  inline PDTargetSolverOutput PDTargetS2P(const PDTargetSolverInput &input) {
+  inline PDTargetSolverOutput PDTargetS2P(const PDTargetSolverInput& input) {
     auto parallel_torque =
         this->J_c_.inverse().transpose() * input.serial_torque;
 
@@ -241,8 +243,8 @@ class EfcAnkle {
                           input.serial_kd.asDiagonal() * this->J_c_.inverse();
     Vector2 parallel_target_pos =
         parallel_kp.inverse() *
-        (parallel_torque + parallel_kp * input.parallel_q +
-         parallel_kd * input.parallel_dq);
+            (parallel_torque + parallel_kd * input.parallel_dq) +
+        input.parallel_q;
 
     Matrix2 parallel_kp_off_diag = parallel_kp;
     parallel_kp_off_diag(0, 0) = 0.0;
@@ -252,14 +254,13 @@ class EfcAnkle {
     parallel_kd_off_diag(1, 1) = 0.0;
 
     PDTargetSolverOutput res;
-    res.parrel_target_pos = parallel_target_pos;
-    res.parrel_kp(0, 0) = parallel_kp(0, 0);
-    res.parrel_kp(1, 0) = parallel_kp(1, 1);
-    res.parrel_kd(0, 0) = parallel_kd(0, 0);
-    res.parrel_kd(1, 0) = parallel_kd(1, 1);
+    res.parallel_target_pos = parallel_target_pos;
+    res.parallel_kp(0, 0) = parallel_kp(0, 0);
+    res.parallel_kp(1, 0) = parallel_kp(1, 1);
+    res.parallel_kd(0, 0) = parallel_kd(0, 0);
+    res.parallel_kd(1, 0) = parallel_kd(1, 1);
     res.feedforward_torque =
-        parallel_kp_off_diag * parallel_kp.inverse() *
-            (parallel_torque + parallel_kd * parallel_target_pos) -
+        parallel_kp_off_diag * (parallel_target_pos - input.parallel_q) -
         parallel_kd_off_diag * input.parallel_dq;
 
     return res;
@@ -279,7 +280,7 @@ class EfcAnkle {
 
   Vector3 r_a1_;
   Vector3 r_b1_0_;
-  Vector3 r_fc1_;
+  Vector3 r_fc1_;  // r_pc1_0
 
   Vector3 r_a2_;
   Vector3 r_b2_0_;

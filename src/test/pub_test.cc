@@ -35,7 +35,13 @@ int main() {
             cmd_motor.TargetVelocity();  // 500 Hz update
         data_motor.CurrentPosition() = cmd_motor.TargetPosition();
       }
-      std::cout << "Received RobotControlCommand. " << counter++ << std::endl;
+
+      if (counter++ % 500 == 0) {
+        // 1Hz printout
+        std::cout << "Received RobotControlCommand. " << counter << std::endl;
+        std::cout << robot_data_msg->motors()[0].CurrentPosition() << ", "
+                  << robot_data_msg->motors()[0].CurrentVelocity() << std::endl;
+      }
     }
     robot_data_msg->timestamp() = static_cast<uint64_t>(
         std::chrono::duration_cast<std::chrono::milliseconds>(

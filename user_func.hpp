@@ -66,9 +66,9 @@ class MakeBitbotEverywhere {
             robot_, config["RobotConfig"]["policy_standing"]);
     walking_controller_ =
         ovinf::PolicyControllerFactory::CreatePolicyController(
-            robot_, config["RobotConfig"]["policy_standing"]);
+            robot_, config["RobotConfig"]["policy_walking"]);
     robust_controller_ = ovinf::PolicyControllerFactory::CreatePolicyController(
-        robot_, config["RobotConfig"]["policy_standing"]);
+        robot_, config["RobotConfig"]["policy_robust"]);
     current_policy_controller_ = standing_controller_;
     target_policy_controller_ = standing_controller_;
 

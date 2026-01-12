@@ -99,4 +99,6 @@ if(BUILD_TEST)
 
   add_executable(sub_test src/test/sub_test.cc)
   target_link_libraries(sub_test efc_dds_lib)
+
+  add_executable(ankle_test src/test/ankle_test.cc)
 endif()

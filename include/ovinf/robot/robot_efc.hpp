@@ -66,14 +66,14 @@ class RobotEfc : public RobotBase<float> {
       // Parallel ankle
       if constexpr (true) {
         auto left_joint_pos = robot_efc->ankles_[LEFT]->ForwardKinematics(
-            motor_actual_position_[LAnkleLongMotor],
-            motor_actual_position_[LAnkleShortMotor]);
+            motor_actual_position_[LAnkleShortMotor],
+            motor_actual_position_[LAnkleLongMotor]);
         auto right_joint_pos = robot_efc->ankles_[RIGHT]->ForwardKinematics(
             motor_actual_position_[RAnkleShortMotor],
             motor_actual_position_[RAnkleLongMotor]);
         auto left_joint_vel = robot_efc->ankles_[LEFT]->VelocityP2S(
-            motor_actual_velocity_[LAnkleLongMotor],
-            motor_actual_velocity_[LAnkleShortMotor]);
+            motor_actual_velocity_[LAnkleShortMotor],
+            motor_actual_velocity_[LAnkleLongMotor]);
         auto right_joint_vel = robot_efc->ankles_[RIGHT]->VelocityP2S(
             motor_actual_velocity_[RAnkleShortMotor],
             motor_actual_velocity_[RAnkleLongMotor]);
@@ -187,34 +187,46 @@ class RobotEfc : public RobotBase<float> {
                  },
              .serial_torque =
                  {
-                     joint_target_torque_[LAnklePitchJoint],
-                     joint_target_torque_[LAnkleRollJoint],
+                     joint_target_p_gain_[LAnklePitchJoint] *
+                             (joint_target_position_[LAnklePitchJoint] -
+                              robot_->Observer()
+                                  ->JointActualPosition()[LAnklePitchJoint]) -
+                         joint_target_d_gain_[LAnklePitchJoint] *
+                             robot_->Observer()
+                                 ->JointActualVelocity()[LAnklePitchJoint],
+                     joint_target_p_gain_[LAnkleRollJoint] *
+                             (joint_target_position_[LAnkleRollJoint] -
+                              robot_->Observer()
+                                  ->JointActualPosition()[LAnkleRollJoint]) -
+                         joint_target_d_gain_[LAnkleRollJoint] *
+                             robot_->Observer()
+                                 ->JointActualVelocity()[LAnkleRollJoint],
                  },
              .parallel_q =
                  {
-                     robot_->Observer()->MotorActualPosition()[LAnkleLongMotor],
                      robot_->Observer()
                          ->MotorActualPosition()[LAnkleShortMotor],
+                     robot_->Observer()->MotorActualPosition()[LAnkleLongMotor],
                  },
              .parallel_dq = {
-                 robot_->Observer()->MotorActualVelocity()[LAnkleLongMotor],
                  robot_->Observer()->MotorActualVelocity()[LAnkleShortMotor],
+                 robot_->Observer()->MotorActualVelocity()[LAnkleLongMotor],
              }});
 
-        motor_target_position_[LAnkleLongMotor] =
-            output.parrel_target_pos(0, 0);
         motor_target_position_[LAnkleShortMotor] =
-            output.parrel_target_pos(1, 0);
+            output.parallel_target_pos(0, 0);
+        motor_target_position_[LAnkleLongMotor] =
+            output.parallel_target_pos(1, 0);
 
-        motor_target_p_gain_[LAnkleLongMotor] = output.parrel_kp(0, 0);
-        motor_target_p_gain_[LAnkleShortMotor] = output.parrel_kp(1, 0);
+        motor_target_p_gain_[LAnkleShortMotor] = output.parallel_kp(0, 0);
+        motor_target_p_gain_[LAnkleLongMotor] = output.parallel_kp(1, 0);
 
-        motor_target_d_gain_[LAnkleLongMotor] = output.parrel_kd(0, 0);
-        motor_target_d_gain_[LAnkleShortMotor] = output.parrel_kd(1, 0);
+        motor_target_d_gain_[LAnkleShortMotor] = output.parallel_kd(0, 0);
+        motor_target_d_gain_[LAnkleLongMotor] = output.parallel_kd(1, 0);
 
-        motor_target_torque_[LAnkleLongMotor] = output.feedforward_torque(0, 0);
         motor_target_torque_[LAnkleShortMotor] =
-            output.feedforward_torque(1, 0);
+            output.feedforward_torque(0, 0);
+        motor_target_torque_[LAnkleLongMotor] = output.feedforward_torque(1, 0);
       }
 
       // Right ankle
@@ -229,8 +241,20 @@ class RobotEfc : public RobotBase<float> {
                  },
              .serial_torque =
                  {
-                     joint_target_torque_[RAnklePitchJoint],
-                     joint_target_torque_[RAnkleRollJoint],
+                     joint_target_p_gain_[RAnklePitchJoint] *
+                             (joint_target_position_[RAnklePitchJoint] -
+                              robot_->Observer()
+                                  ->JointActualPosition()[RAnklePitchJoint]) -
+                         joint_target_d_gain_[RAnklePitchJoint] *
+                             robot_->Observer()
+                                 ->JointActualVelocity()[RAnklePitchJoint],
+                     joint_target_p_gain_[RAnkleRollJoint] *
+                             (joint_target_position_[RAnkleRollJoint] -
+                              robot_->Observer()
+                                  ->JointActualPosition()[RAnkleRollJoint]) -
+                         joint_target_d_gain_[RAnkleRollJoint] *
+                             robot_->Observer()
+                                 ->JointActualVelocity()[RAnkleRollJoint],
                  },
              .parallel_q =
                  {
@@ -243,20 +267,20 @@ class RobotEfc : public RobotBase<float> {
                  robot_->Observer()->MotorActualVelocity()[RAnkleLongMotor],
              }});
 
-        motor_target_position_[RAnkleLongMotor] =
-            output.parrel_target_pos(1, 0);
         motor_target_position_[RAnkleShortMotor] =
-            output.parrel_target_pos(0, 0);
+            output.parallel_target_pos(0, 0);
+        motor_target_position_[RAnkleLongMotor] =
+            output.parallel_target_pos(1, 0);
 
-        motor_target_p_gain_[RAnkleLongMotor] = output.parrel_kp(1, 0);
-        motor_target_p_gain_[RAnkleShortMotor] = output.parrel_kp(0, 0);
+        motor_target_p_gain_[RAnkleShortMotor] = output.parallel_kp(0, 0);
+        motor_target_p_gain_[RAnkleLongMotor] = output.parallel_kp(1, 0);
 
-        motor_target_d_gain_[RAnkleLongMotor] = output.parrel_kd(1, 0);
-        motor_target_d_gain_[RAnkleShortMotor] = output.parrel_kd(0, 0);
+        motor_target_d_gain_[RAnkleShortMotor] = output.parallel_kd(0, 0);
+        motor_target_d_gain_[RAnkleLongMotor] = output.parallel_kd(1, 0);
 
-        motor_target_torque_[RAnkleLongMotor] = output.feedforward_torque(1, 0);
         motor_target_torque_[RAnkleShortMotor] =
             output.feedforward_torque(0, 0);
+        motor_target_torque_[RAnkleLongMotor] = output.feedforward_torque(1, 0);
       }
 
       ExecuteMotorPosition();

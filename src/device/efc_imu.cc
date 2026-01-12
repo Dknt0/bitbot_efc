@@ -18,7 +18,7 @@ EfcImu::EfcImu(pugi::xml_node const& device_node) : EfcDevice(device_node) {
 EfcImu::~EfcImu() {}
 
 void EfcImu::Input(const DdsInterface::Ptr dds_interface) {
-  auto this_imu = dds_interface->GetRobotData()->imu()[dds_imu_index_];
+  auto const& this_imu = dds_interface->GetRobotData()->imu()[dds_imu_index_];
 
   roll_ = this_imu.Roll();
   pitch_ = this_imu.Pitch();

@@ -46,7 +46,7 @@ class EfcJoint final : public EfcDevice {
   EfcJointType joint_type_;
   bool enable_ = true;
 
-  unsigned int dds_joint_index_;
+  unsigned int dds_motor_index_;
   double ct_scale_ = 1.0;
   double current_limit_ = 0.0;
 
