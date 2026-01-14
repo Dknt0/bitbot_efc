@@ -49,6 +49,7 @@ class EfcJoint final : public EfcDevice {
   unsigned int dds_motor_index_;
   double ct_scale_ = 1.0;
   double current_limit_ = 0.0;
+  double pos_bias_ = 0.0;
 
   double actual_position_ = 0.0;
   double actual_velocity_ = 0.0;

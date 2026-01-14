@@ -18,6 +18,7 @@ EfcJoint::EfcJoint(const pugi::xml_node& device_node) : EfcDevice(device_node) {
   ConfigParser::ParseAttribute2ui(dds_motor_index_,
                                   device_node.attribute("dds_motor_index"));
   ConfigParser::ParseAttribute2d(ct_scale_, device_node.attribute("ct_scale"));
+  ConfigParser::ParseAttribute2d(pos_bias_, device_node.attribute("pos_bias"));
   ConfigParser::ParseAttribute2d(current_limit_,
                                  device_node.attribute("current_lim"));
 
@@ -37,7 +38,7 @@ EfcJoint::~EfcJoint() {}
 void EfcJoint::Input(const DdsInterface::Ptr dds_interface) {
   auto const& this_motor =
       dds_interface->GetRobotData()->motors()[dds_motor_index_];
-  actual_position_ = this_motor.CurrentPosition();
+  actual_position_ = this_motor.CurrentPosition() - pos_bias_;
   actual_velocity_ = this_motor.CurrentVelocity();
   actual_current_ = this_motor.CurrentCurrent();
   estimated_torque_ = actual_current_ * ct_scale_;
@@ -49,7 +50,7 @@ void EfcJoint::Output(const DdsInterface::Ptr dds_interface) {
   }
 
   auto& this_motor = dds_interface->GetCtrlCmd()->motors()[dds_motor_index_];
-  this_motor.TargetPosition() = target_position_;
+  this_motor.TargetPosition() = target_position_ + pos_bias_;
   this_motor.Kp() = p_gain_;
   this_motor.Kd() = d_gain_;
   this_motor.TargetTorque() = target_torque_;
