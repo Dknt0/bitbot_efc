@@ -74,20 +74,22 @@ void EfcJoint::UpdateModel(const DdsInterface::Ptr dds_interface) {
   for (size_t i = 0; i < dds_interface->GetRobotData()->motors().size(); ++i) {
     auto const& motor_data = dds_interface->GetRobotData()->motors()[i];
     if (motor_data.ModelId() == model_id_) {
-      dds_motor_index_ = motor_data.ModelId();
+      dds_motor_index_ = i;
       break;
     }
   }
 
-  // TODO: find dds id from model id
   auto& this_motor = dds_interface->GetCtrlCmd()->motors()[dds_motor_index_];
   this_motor.enable() = enable_;
   this_motor.ModelId() = model_id_;
   this_motor.CurrentLimit() = current_limit_;
 
-  // TODO:
   this_motor.mode() = 0;
-  this_motor.action() = 0;
+  // Action:
+  // 100 - IDLE
+  // 101 - RESET
+  // 102 - MOVE
+  this_motor.action() = 100;
 
   // Init control target
   this_motor.TargetPosition() = 0.0;

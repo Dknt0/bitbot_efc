@@ -54,7 +54,8 @@ class EfcKernel
         "power on", static_cast<StateId>(CifxKernelState::POWER_ON),
         [this](const bitbot::KernelInterface& kernel, auto& extra_data,
                UserData& user_data) {
-          if (dds_interface_->PowerOn()) {
+          if (dds_interface_->MotorReset()) {
+            Logger().ConsoleLogger()->info("Motors reset command sent.");
             this->EmitEvent(
                 static_cast<EventId>(CifxKernelEvent::POWER_ON_FINISH), 0);
           }
@@ -75,7 +76,16 @@ class EfcKernel
   ~EfcKernel() = default;
 
  public:
-  void doStart() { Logger().ConsoleLogger()->info("Kernel started."); }
+  void doStart() {
+    if (dds_interface_->MotorCostomMode()) {
+      Logger().ConsoleLogger()->info(
+          "Motors set to custom mode. The robot is functional.");
+    } else {
+      Logger().ConsoleLogger()->info("Motor not enabled. Testing mode.");
+    }
+
+    Logger().ConsoleLogger()->info("Kernel started.");
+  }
 
   void doRun() {
     // Logger().ConsoleLogger()->info("Once.");

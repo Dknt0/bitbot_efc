@@ -82,9 +82,26 @@ class DdsInterface {
     return true;
   }
 
-  bool PowerOn() {
-    publishing_enabled_.store(true);
+  bool MotorReset() {
+    for (auto& motor_cmd : ctrl_cmd_msg_->motors()) {
+      motor_cmd.action() = 101;
+    }
+    ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
+    motor_reset_done_ = true;
     return true;
+  }
+
+  bool MotorCostomMode() {
+    if (motor_reset_done_) {
+      for (auto& motor_cmd : ctrl_cmd_msg_->motors()) {
+        motor_cmd.action() = 102;
+      }
+      ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
+      publishing_enabled_.store(true);
+      return true;
+    } else {
+      return false;
+    }
   }
 
  private:
@@ -97,6 +114,8 @@ class DdsInterface {
 
   std::atomic_bool system_ready_{false};
   std::atomic_bool publishing_enabled_{false};
+
+  bool motor_reset_done_{false};
 };
 
 }  // namespace bitbot
