@@ -1,7 +1,9 @@
 // RobotRecvData.idl
 struct MotorCommand
 {
+    // 1 enable
     boolean enable;//代表当前数据是否有效
+    // Not used
     uint32 mode;
     uint32 ModelId;
     float TargetVelocity;
@@ -10,8 +12,11 @@ struct MotorCommand
     float TargetTorque;
     float Kp;
     float Kd;
+    // Not used
     float CurrentLimit;
-    // 0: no action, 1: zeroing stop, 2: zeroing reset, 5: set current pos as 0, 6: set can id, 7: reset can id, 8: query can id
+    // Need to send zero_pos action before policy
+    // Need to kill all prog and restart them
+    // TODO
     uint32 action;
 };
 struct ForceTorqueData
@@ -28,6 +33,7 @@ struct RobotControlCommand
 {
     MotorCommand motors[24];//电机
     ForceTorqueData force[2]; //力传感器
+    // Useless
     boolean emergency_stop;//即停
     boolean power_on;
     uint64 timestamp;//时间辍

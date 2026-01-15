@@ -17,6 +17,7 @@ EfcJoint::EfcJoint(const pugi::xml_node& device_node) : EfcDevice(device_node) {
   ConfigParser::ParseAttribute2b(enable_, device_node.attribute("enable"));
   ConfigParser::ParseAttribute2ui(dds_motor_index_,
                                   device_node.attribute("dds_motor_index"));
+  ConfigParser::ParseAttribute2ui(model_id_, device_node.attribute("model_id"));
   ConfigParser::ParseAttribute2d(ct_scale_, device_node.attribute("ct_scale"));
   ConfigParser::ParseAttribute2d(pos_bias_, device_node.attribute("pos_bias"));
   ConfigParser::ParseAttribute2d(current_limit_,
@@ -70,12 +71,21 @@ void EfcJoint::UpdateRuntimeData() {
 }
 
 void EfcJoint::UpdateModel(const DdsInterface::Ptr dds_interface) {
+  for (size_t i = 0; i < dds_interface->GetRobotData()->motors().size(); ++i) {
+    auto const& motor_data = dds_interface->GetRobotData()->motors()[i];
+    if (motor_data.ModelId() == model_id_) {
+      dds_motor_index_ = motor_data.ModelId();
+      break;
+    }
+  }
+
+  // TODO: find dds id from model id
   auto& this_motor = dds_interface->GetCtrlCmd()->motors()[dds_motor_index_];
   this_motor.enable() = enable_;
-  this_motor.ModelId() = dds_motor_index_;
+  this_motor.ModelId() = model_id_;
   this_motor.CurrentLimit() = current_limit_;
 
-  // Ask enginner about this
+  // TODO:
   this_motor.mode() = 0;
   this_motor.action() = 0;
 

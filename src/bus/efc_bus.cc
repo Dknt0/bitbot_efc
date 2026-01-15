@@ -37,6 +37,7 @@ void EfcBus::ReadBus() {
 }
 
 void EfcBus::UpdateDevices() {
+  dds_interface_->UpdateRobotData();
   auto ctrl_cmd = dds_interface_->GetCtrlCmd();
   ctrl_cmd->emergency_stop() = false;
   ctrl_cmd->power_on() = false;

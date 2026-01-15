@@ -55,6 +55,7 @@ struct IMUData
 struct RobotData
 {
     MotorState motors[24];
+    // 1 hip
     IMUData imu[2];
     uint64 timestamp;
     float battery_voltage;
