@@ -251,14 +251,27 @@ class EfcAnkle {
     parallel_kd_off_diag(1, 1) = 0.0;
 
     PDTargetSolverOutput res;
+    // PD transform
     res.parallel_target_pos = parallel_target_pos;
     res.parallel_kp(0, 0) = parallel_kp(0, 0);
     res.parallel_kp(1, 0) = parallel_kp(1, 1);
     res.parallel_kd(0, 0) = parallel_kd(0, 0);
     res.parallel_kd(1, 0) = parallel_kd(1, 1);
-    res.feedforward_torque =
-        parallel_kp_off_diag * (parallel_target_pos - input.parallel_q) -
-        parallel_kd_off_diag * input.parallel_dq;
+    // res.feedforward_torque =
+    //     parallel_kp_off_diag * (parallel_target_pos - input.parallel_q) -
+    //     parallel_kd_off_diag * input.parallel_dq;
+
+    res.feedforward_torque.setZero();
+
+    // Torque transform
+    // res.parallel_kp.setZero();
+    // res.parallel_kd.setZero();
+    // res.parallel_target_pos.setZero();
+    // res.feedforward_torque = this->J_c_.inverse().transpose() *
+    //                          (input.serial_kp.asDiagonal() *
+    //                               (input.serial_target_q - input.serial_q) -
+    //                           input.serial_kd.asDiagonal() *
+    //                               this->J_c_.inverse() * input.parallel_dq);
 
     return res;
   }

@@ -80,6 +80,10 @@ class DdsInterface {
         motor_cmd.Kd() = 0.0;
       }
       ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
+      std::this_thread::sleep_for(100ms);
+      ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
+      std::this_thread::sleep_for(100ms);
+      ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
     }
     return true;
   }

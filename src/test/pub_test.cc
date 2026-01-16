@@ -5,7 +5,7 @@
 constexpr int pub_domain_id{60};
 constexpr std::string_view pub_participant_name{"FakeRobotPublisher"};
 constexpr std::string_view pub_topic_name{"RobotDataTopic"};
-constexpr int sub_domain_id{40};
+constexpr int sub_domain_id{50};
 constexpr std::string_view sub_participant_name{"FakeRobotSubscriber"};
 constexpr std::string_view sub_topic_name{"RobotControlCommandTopic"};
 constexpr size_t motor_count{24};
