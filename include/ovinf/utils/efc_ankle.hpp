@@ -220,7 +220,8 @@ class EfcAnkle {
    public:
     Vector2 serial_kp = Vector2::Zero();
     Vector2 serial_kd = Vector2::Zero();
-    Vector2 serial_torque = Vector2::Zero();
+    Vector2 serial_q = Vector2::Zero();
+    Vector2 serial_target_q = Vector2::Zero();
     Vector2 parallel_q = Vector2::Zero();
     Vector2 parallel_dq = Vector2::Zero();
   };
@@ -234,16 +235,12 @@ class EfcAnkle {
   };
 
   inline PDTargetSolverOutput PDTargetS2P(const PDTargetSolverInput& input) {
-    auto parallel_torque =
-        this->J_c_.inverse().transpose() * input.serial_torque;
-
     Matrix2 parallel_kp = this->J_c_.inverse().transpose() *
                           input.serial_kp.asDiagonal() * this->J_c_.inverse();
     Matrix2 parallel_kd = this->J_c_.inverse().transpose() *
                           input.serial_kd.asDiagonal() * this->J_c_.inverse();
     Vector2 parallel_target_pos =
-        parallel_kp.inverse() *
-            (parallel_torque + parallel_kd * input.parallel_dq) +
+        this->J_c_ * (input.serial_target_q - input.serial_q) +
         input.parallel_q;
 
     Matrix2 parallel_kp_off_diag = parallel_kp;

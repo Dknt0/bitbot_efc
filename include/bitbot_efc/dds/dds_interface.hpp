@@ -70,15 +70,17 @@ class DdsInterface {
   }
 
   bool ShutDown() {
-    for (auto& motor_cmd : ctrl_cmd_msg_->motors()) {
-      motor_cmd.TargetPosition() = 0.0;
-      motor_cmd.TargetVelocity() = 0.0;
-      motor_cmd.TargetTorque() = 0.0;
-      motor_cmd.TargetCurrent() = 0.0;
-      motor_cmd.Kp() = 0.0;
-      motor_cmd.Kd() = 0.0;
+    if (motor_reset_done_) {
+      for (auto& motor_cmd : ctrl_cmd_msg_->motors()) {
+        motor_cmd.TargetPosition() = 0.0;
+        motor_cmd.TargetVelocity() = 0.0;
+        motor_cmd.TargetTorque() = 0.0;
+        motor_cmd.TargetCurrent() = 0.0;
+        motor_cmd.Kp() = 0.0;
+        motor_cmd.Kd() = 0.0;
+      }
+      ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
     }
-    ctrl_cmd_publisher_->Publish(ctrl_cmd_msg_);
     return true;
   }
 

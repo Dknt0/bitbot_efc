@@ -185,22 +185,16 @@ class RobotEfc : public RobotBase<float> {
                      joint_target_d_gain_[LAnklePitchJoint],
                      joint_target_d_gain_[LAnkleRollJoint],
                  },
-             .serial_torque =
+             .serial_q =
                  {
-                     joint_target_p_gain_[LAnklePitchJoint] *
-                             (joint_target_position_[LAnklePitchJoint] -
-                              robot_->Observer()
-                                  ->JointActualPosition()[LAnklePitchJoint]) -
-                         joint_target_d_gain_[LAnklePitchJoint] *
-                             robot_->Observer()
-                                 ->JointActualVelocity()[LAnklePitchJoint],
-                     joint_target_p_gain_[LAnkleRollJoint] *
-                             (joint_target_position_[LAnkleRollJoint] -
-                              robot_->Observer()
-                                  ->JointActualPosition()[LAnkleRollJoint]) -
-                         joint_target_d_gain_[LAnkleRollJoint] *
-                             robot_->Observer()
-                                 ->JointActualVelocity()[LAnkleRollJoint],
+                     robot_->Observer()
+                         ->JointActualPosition()[LAnklePitchJoint],
+                     robot_->Observer()->JointActualPosition()[LAnkleRollJoint],
+                 },
+             .serial_target_q =
+                 {
+                     joint_target_position_[LAnklePitchJoint],
+                     joint_target_position_[LAnkleRollJoint],
                  },
              .parallel_q =
                  {
@@ -239,22 +233,16 @@ class RobotEfc : public RobotBase<float> {
                      joint_target_d_gain_[RAnklePitchJoint],
                      joint_target_d_gain_[RAnkleRollJoint],
                  },
-             .serial_torque =
+             .serial_q =
                  {
-                     joint_target_p_gain_[RAnklePitchJoint] *
-                             (joint_target_position_[RAnklePitchJoint] -
-                              robot_->Observer()
-                                  ->JointActualPosition()[RAnklePitchJoint]) -
-                         joint_target_d_gain_[RAnklePitchJoint] *
-                             robot_->Observer()
-                                 ->JointActualVelocity()[RAnklePitchJoint],
-                     joint_target_p_gain_[RAnkleRollJoint] *
-                             (joint_target_position_[RAnkleRollJoint] -
-                              robot_->Observer()
-                                  ->JointActualPosition()[RAnkleRollJoint]) -
-                         joint_target_d_gain_[RAnkleRollJoint] *
-                             robot_->Observer()
-                                 ->JointActualVelocity()[RAnkleRollJoint],
+                     robot_->Observer()
+                         ->JointActualPosition()[RAnklePitchJoint],
+                     robot_->Observer()->JointActualPosition()[RAnkleRollJoint],
+                 },
+             .serial_target_q =
+                 {
+                     joint_target_position_[RAnklePitchJoint],
+                     joint_target_position_[RAnkleRollJoint],
                  },
              .parallel_q =
                  {

@@ -68,10 +68,11 @@ int main() {
         float last_position = data_motor.CurrentPosition();
 
         // Fake dynamics
+        data_motor.CurrentPosition() =
+            (cmd_motor.TargetPosition() - last_position) * 0.1 + last_position;
         data_motor.CurrentVelocity() =
-            (cmd_motor.TargetPosition() - last_position) * 500.0f +
+            (data_motor.CurrentPosition() - last_position) * 500.0f +
             cmd_motor.TargetVelocity();  // 500 Hz update
-        data_motor.CurrentPosition() = cmd_motor.TargetPosition();
       }
 
       if (counter++ % 500 == 0) {
