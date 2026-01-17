@@ -67,12 +67,34 @@ int main() {
 
         float last_position = data_motor.CurrentPosition();
 
+        float total_torque = cmd_motor.TargetTorque() +
+                             cmd_motor.Kp() * (cmd_motor.TargetPosition() -
+                                               data_motor.CurrentPosition()) -
+                             cmd_motor.Kd() * data_motor.CurrentVelocity();
+
+        if (cmd_motor.ModelId() == 16 || cmd_motor.ModelId() == 17 ||
+            cmd_motor.ModelId() == 22 || cmd_motor.ModelId() == 23) {
+          std::cout << "Motor ID: " << cmd_motor.ModelId() << std::endl;
+          std::cout << "Target pos: " << cmd_motor.TargetPosition()
+                    << ", Current pos: " << data_motor.CurrentPosition()
+                    << std::endl;
+          std::cout << "Target vel: " << cmd_motor.TargetVelocity()
+                    << ", Current vel: " << data_motor.CurrentVelocity()
+                    << std::endl;
+          std::cout << "Target torque: " << cmd_motor.TargetTorque()
+                    << std::endl;
+
+          std::cout << "Total torque: " << total_torque << std::endl;
+        }
+
         // Fake dynamics
-        data_motor.CurrentPosition() =
-            (cmd_motor.TargetPosition() - last_position) * 0.1 + last_position;
-        data_motor.CurrentVelocity() =
-            (data_motor.CurrentPosition() - last_position) * 500.0f +
-            cmd_motor.TargetVelocity();  // 500 Hz update
+        data_motor.CurrentPosition() = total_torque * 0.005 + last_position;
+        data_motor.CurrentVelocity() = std::max<float>(
+            std::min<float>(
+                (data_motor.CurrentPosition() - last_position) * 100.0f, 3.0),
+            -3.0);
+
+        // data_motor.CurrentVelocity() = 0.0;
       }
 
       if (counter++ % 500 == 0) {

@@ -19,7 +19,8 @@ EfcJoint::EfcJoint(const pugi::xml_node& device_node) : EfcDevice(device_node) {
                                   device_node.attribute("dds_motor_index"));
   ConfigParser::ParseAttribute2ui(model_id_, device_node.attribute("model_id"));
   ConfigParser::ParseAttribute2d(ct_scale_, device_node.attribute("ct_scale"));
-  ConfigParser::ParseAttribute2d(motor_dir_, device_node.attribute("motor_dir"));
+  ConfigParser::ParseAttribute2d(motor_dir_,
+                                 device_node.attribute("motor_dir"));
   ConfigParser::ParseAttribute2d(pos_bias_, device_node.attribute("pos_bias"));
   ConfigParser::ParseAttribute2d(current_limit_,
                                  device_node.attribute("current_lim"));
@@ -56,6 +57,11 @@ void EfcJoint::Output(const DdsInterface::Ptr dds_interface) {
   this_motor.Kp() = p_gain_;
   this_motor.Kd() = d_gain_;
   this_motor.TargetTorque() = target_torque_ * motor_dir_;
+
+  // std::cout << "EfcJoint Output - Motor ID: " << this_motor.ModelId()
+  //           << ", Target Pos: " << this_motor.TargetPosition()
+  //           << ", Kp: " << this_motor.Kp() << ", Kd: " << this_motor.Kd()
+  //           << ", Target Torque: " << this_motor.TargetTorque() << std::endl;
 }
 
 void EfcJoint::UpdateRuntimeData() {

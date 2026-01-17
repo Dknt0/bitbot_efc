@@ -261,7 +261,18 @@ class EfcAnkle {
     //     parallel_kp_off_diag * (parallel_target_pos - input.parallel_q) -
     //     parallel_kd_off_diag * input.parallel_dq;
 
+    auto fft = parallel_kp_off_diag * (parallel_target_pos - input.parallel_q) -
+               parallel_kd_off_diag * input.parallel_dq;
+    res.parallel_target_pos += res.parallel_kp.asDiagonal().inverse() * fft;
+
     res.feedforward_torque.setZero();
+
+    // res.feedforward_torque(0, 0) *= -1;
+
+    // TODO: Test this
+    // res.feedforward_torque.setZero();
+    // res.feedforward_torque(0, 0) = 0.1;
+    // res.feedforward_torque(1, 0) = 0.1;
 
     // Torque transform
     // res.parallel_kp.setZero();
