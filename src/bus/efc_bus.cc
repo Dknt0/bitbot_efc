@@ -31,6 +31,15 @@ void EfcBus::WriteBus() {
 
 void EfcBus::ReadBus() {
   dds_interface_->UpdateRobotData();
+  // auto message_time = dds_interface_->GetRobotData()->timestamp();
+  //
+  // auto this_time = std::chrono::duration_cast<std::chrono::milliseconds>(
+  //                      std::chrono::system_clock::now().time_since_epoch())
+  //                      .count();
+  //
+  // std::cout << "[EfcBus] DDS Message Delay: " << this_time - message_time
+  //           << " ms" << std::endl;
+
   for (auto& device : devices_) {
     device->Input(dds_interface_);
   }

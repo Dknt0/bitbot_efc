@@ -71,9 +71,9 @@ class PolicyCtrLegWaist : public PolicyControllerBase {
         // std::cout << "target pos is empty" << std::endl;
       }
 
-      // robot_->Executor()->JointTargetPosition() =
-      //     target_pos_filter_->Filter(policy_target_position_);
-      robot_->Executor()->JointTargetPosition() = policy_target_position_;
+      robot_->Executor()->JointTargetPosition() =
+          target_pos_filter_->Filter(policy_target_position_);
+      // robot_->Executor()->JointTargetPosition() = policy_target_position_;
       robot_->Executor()->JointTargetPGain() = p_gains_;
       robot_->Executor()->JointTargetDGain() = d_gains_;
     }
