@@ -5,6 +5,7 @@
 #include "policy_ctl_leg_only.hpp"
 #include "policy_ctr_leg_waist.hpp"
 #include "policy_ctr_21dof.hpp"
+#include "policy_ctr_auto.hpp"
 
 namespace ovinf {
 
@@ -20,6 +21,8 @@ class PolicyControllerFactory {
       return std::make_shared<ovinf::PolicyCtrLegWaist>(robot, config);
     } else if (controller_type == "21DOF") {
       return std::make_shared<ovinf::PolicyCtr21DoF>(robot, config);
+    } else if (controller_type == "AUTO") {
+      return std::make_shared<ovinf::PolicyCtrAuto>(robot, config);
     } else {
       throw std::invalid_argument("Unknown controller type: " +
                                   controller_type);
