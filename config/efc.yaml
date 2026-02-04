@@ -354,7 +354,7 @@ RobotConfig:
       # r_knee: 75
       # r_ankle_p: 20 # 30
       # r_ankle_r: 20 # 30
-      # waist_y: 100 
+      # waist_y: 50 
       # l_shoulder_p: 30
       # l_shoulder_r: 20
       # l_shoulder_y: 10
@@ -503,7 +503,7 @@ RobotConfig:
       policy_type: "Epsilon"
       use_absolute_clock: true
       control_period: 0.01
-      model_path: "/home/huahui/Project/bitbot_efc/checkpoint/efc/theta_3d_v43.onnx"
+      model_path: "/home/huahui/Project/bitbot_efc/checkpoint/efc/theta_3d_v44.onnx"
 
       obs_buffer_size: 15
 

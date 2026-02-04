@@ -9,6 +9,7 @@ EfcJoint::EfcJoint(const pugi::xml_node& device_node) : EfcDevice(device_node) {
   monitor_header_.headers = {
       "mode",    "tar_q", "p_gain", "d_gain",
       "tar_tau", "act_q", "act_dq", "est_tau",
+      "motor_temp", "mos_temp",
   };
   monitor_data_.resize(monitor_header_.headers.size());
 
@@ -45,6 +46,9 @@ void EfcJoint::Input(const DdsInterface::Ptr dds_interface) {
   actual_velocity_ = this_motor.CurrentVelocity() * motor_dir_;
   actual_current_ = this_motor.CurrentCurrent() * motor_dir_;
   estimated_torque_ = actual_current_ * ct_scale_;
+
+  motor_temp_ = this_motor.MotorTemperature();
+  mos_temp_ = this_motor.DriverTemperature();
 }
 
 void EfcJoint::Output(const DdsInterface::Ptr dds_interface) {
@@ -75,6 +79,9 @@ void EfcJoint::UpdateRuntimeData() {
   monitor_data_[5] = rad2deg * actual_position_;
   monitor_data_[6] = actual_velocity_;
   monitor_data_[7] = estimated_torque_;
+
+  monitor_data_[8] = motor_temp_;
+  monitor_data_[9] = mos_temp_;
 }
 
 void EfcJoint::UpdateModel(const DdsInterface::Ptr dds_interface) {

@@ -58,6 +58,9 @@ class EfcJoint final : public EfcDevice {
   double actual_current_ = 0.0;
   double estimated_torque_ = 0.0;
 
+  double motor_temp_ = 0.0;
+  double mos_temp_ = 0.0;
+
   double target_position_ = 0.0;
   double target_velocity_ = 0.0;  // Not used for biped
   double target_torque_ = 0.0;
