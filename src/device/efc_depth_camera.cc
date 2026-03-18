@@ -71,7 +71,7 @@ void EfcDepthCamera::Input(const DdsInterface::Ptr dds_interface) {
                      cv::BORDER_REFLECT);
 
     // Normalize blurred depth to [0, 1]
-    float min_depth = 0.2f;
+    float min_depth = 0.0f;
     float max_depth = 2.5f;
     cv::Mat normalized;
     cv::Mat clipped;

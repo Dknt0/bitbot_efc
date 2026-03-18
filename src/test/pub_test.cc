@@ -34,6 +34,8 @@ int main() {
           sub_domain_id, sub_participant_name.data(), sub_topic_name.data());
 
   auto robot_data_msg = std::make_shared<RobotData>();
+  robot_data_msg->imu()[0].Roll() = M_PI;
+  robot_data_msg->imu()[1].Roll() = M_PI;
   size_t counter = 0;
 
   for (size_t i = 0; i < motor_count; ++i) {
@@ -96,11 +98,11 @@ int main() {
         }
 
         // Fake dynamics
-        data_motor.CurrentPosition() = total_torque * 0.005 + last_position;
+        data_motor.CurrentPosition() = total_torque * 0.001 + last_position;
         data_motor.CurrentVelocity() = std::max<float>(
             std::min<float>(
-                (data_motor.CurrentPosition() - last_position) * 100.0f, 3.0),
-            -3.0);
+                (data_motor.CurrentPosition() - last_position) * 100.0f, 1.0),
+            -1.0);
 
         // data_motor.CurrentVelocity() = 0.0;
       }

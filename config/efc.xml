@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <bitbot>
-  <logger path="/home/ivan/Project/bitbot_efc/log" level="debug"/>
+  <logger path="/home/huahui/Project/efc_depth/log" level="debug"/>
   <publisher domain_id="50" participant_name="Participant_Publisher"
             topic_name="RobotControlCommandTopic" />
   <subscriber domain_id="60" participant_name="Participant_Subscriber"
@@ -87,8 +87,8 @@
 
     <device id="24" type="EfcImu" name="imu_hip" dds_imu_index="0" />
     <device id="25" type="EfcDepthCamera" name="depth_camera"
-            debug_vis="true" width="32" height="18"
-            domain_id="0" participant_name="DepthSubscriber"
+            debug_vis="false" width="32" height="18"
+            domain_id="30" participant_name="DepthSubscriber"
             topic_name="rt/camera/depth/image_raw" />
 
   </bus>
