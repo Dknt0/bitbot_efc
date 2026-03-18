@@ -2,6 +2,7 @@
 #define EFC_BUS_H
 
 #include "bitbot_efc/dds/dds_interface.hpp"
+#include "bitbot_efc/device/efc_depth_camera.hpp"
 #include "bitbot_efc/device/efc_device.hpp"
 #include "bitbot_efc/device/efc_imu.h"
 #include "bitbot_efc/device/efc_joint.h"

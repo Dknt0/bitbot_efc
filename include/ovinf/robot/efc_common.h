@@ -3,6 +3,7 @@
 
 #include "bitbot_efc/device/efc_imu.h"
 #include "bitbot_efc/device/efc_joint.h"
+#include "bitbot_efc/device/efc_depth_camera.hpp"
 #include "bitbot_efc/kernel/efc_kernel.hpp"
 #include "ovinf/utils/efc_ankle.hpp"
 
@@ -86,6 +87,8 @@ using MotorDevice = bitbot::EfcJoint;
 using MotorPtr = MotorDevice*;
 using AnkleT = ovinf::EfcAnkle<float>;
 using AnklePtr = std::shared_ptr<AnkleT>;
+using DepthCameraDevice = bitbot::EfcDepthCamera;
+using DepthCameraPtr = DepthCameraDevice*;
 
 struct UserData {};
 

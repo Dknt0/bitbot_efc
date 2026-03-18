@@ -11,6 +11,8 @@
 
 namespace bitbot {
 
+static std::atomic_bool g_running_{true};
+
 using namespace std::chrono_literals;
 
 class DdsInterface {
@@ -49,12 +51,14 @@ class DdsInterface {
   PublisherType::MsgPtr GetCtrlCmd() { return ctrl_cmd_msg_; }
 
   void WaitingForSystemReady() {
-    while (!robot_data_subscriber_->MessageAvailable()) {
+    while (!robot_data_subscriber_->MessageAvailable() && g_running_.load()) {
       std::this_thread::sleep_for(100ms);
     }
 
     system_ready_.store(true);
   }
+
+  bool IsSystemReady() { return system_ready_.load(); }
 
   bool EnterDampingMode() {
     for (auto& motor_cmd : ctrl_cmd_msg_->motors()) {

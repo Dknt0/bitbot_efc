@@ -42,14 +42,17 @@ BitbotAddDependency(
 )
 
 find_package(yaml-cpp REQUIRED)
-include_directories("/usr/include/eigen3")
+find_package(OpenCV REQUIRED)
+include_directories(
+  ${OPENCV_INCLUDE_DIRS}
+  "/usr/include/eigen3"
+)
 
 aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/src/device BITBOT_EFC_DEVICE_SRC)
 aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/src/bus BITBOT_EFC_BUS_SRC)
 set(BITBOT_EFC_SRC
   ${BITBOT_EFC_DEVICE_SRC}
   ${BITBOT_EFC_BUS_SRC}
-  ${BITBOT_EFC_KERNEL_SRC}
 )
 
 add_library(bitbot_efc ${BITBOT_EFC_SRC})
@@ -62,6 +65,7 @@ target_include_directories(bitbot_efc PUBLIC
 target_link_libraries(bitbot_efc
   BitbotKernel 
   efc_dds_lib
+  ${OpenCV_LIBS}
 )
 
 # Bitbot main app
@@ -91,6 +95,7 @@ if(BUILD_TEST)
   include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${IDL_DIR}
+    ${OpenCV_INCLUDE_DIRS}
   )
 
   add_executable(pub_test src/test/pub_test.cc)
@@ -100,4 +105,11 @@ if(BUILD_TEST)
   target_link_libraries(sub_test efc_dds_lib)
 
   add_executable(ankle_test src/test/ankle_test.cc)
+  target_link_libraries(ankle_test BitbotKernel)
+
+  add_executable(image_publisher_test src/test/image_publisher_test.cc)
+  target_link_libraries(image_publisher_test efc_dds_lib)
+
+  add_executable(image_subscriber_test src/test/image_subscriber_test.cc)
+  target_link_libraries(image_subscriber_test efc_dds_lib ${OpenCV_LIBS})
 endif()

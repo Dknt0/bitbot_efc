@@ -1,6 +1,7 @@
 #ifndef EFC_KERNEL_HPP
 #define EFC_KERNEL_HPP
 
+#include <csignal>
 #include <thread>
 
 #include "bitbot_efc/bus/efc_bus.h"
@@ -18,6 +19,7 @@ enum class CifxKernelState : uint32_t {
 };
 
 namespace bitbot {
+
 template <typename UserData, CTString... cts>
 class EfcKernel
     : public KernelTpl<EfcKernel<UserData, cts...>, EfcBus, UserData, cts...> {
@@ -25,6 +27,11 @@ class EfcKernel
   EfcKernel(std::string config_file)
       : KernelTpl<EfcKernel<UserData, cts...>, EfcBus, UserData, cts...>(
             config_file) {
+    std::signal(SIGINT, [](int) {
+      Logger().ConsoleLogger()->info("SIGINT received. Stopping kernel...");
+      g_running_.store(false);
+    });
+
     pugi::xml_node const& bitbot_node = this->parser_->GetBitbotNode();
 
     dds_interface_ = std::make_shared<DdsInterface>(bitbot_node);
@@ -96,10 +103,16 @@ class EfcKernel
 
     Logger().ConsoleLogger()->info("Waiting for the first message...");
     dds_interface_->WaitingForSystemReady();
+    // TODO: Find the bug
+    if (!g_running_.load()) {
+      Logger().ConsoleLogger()->error("System not ready. Exiting.");
+      std::exit(1);
+    }
+
     this->busmanager_.UpdateDevices();
     Logger().ConsoleLogger()->info("System initialized.");
 
-    while (!this->kernel_config_data_.stop_flag) {
+    while (!this->kernel_config_data_.stop_flag && g_running_.load()) {
       this_time = std::chrono::high_resolution_clock::now();
 
       this->kernel_runtime_data_.periods_count++;

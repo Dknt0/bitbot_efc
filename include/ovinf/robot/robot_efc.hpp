@@ -45,6 +45,11 @@ class RobotEfc : public RobotBase<float> {
       }
     }
 
+    virtual VectorT const& Depth() const override {
+      auto robot_efc = dynamic_cast<RobotEfc*>(robot_);
+      return robot_efc->depth_camera_->GetDepthObs();
+    }
+
     virtual bool Update() final {
       auto robot_efc = dynamic_cast<RobotEfc*>(robot_);
 
@@ -394,15 +399,17 @@ class RobotEfc : public RobotBase<float> {
  private:
   std::vector<MotorPtr> motors_ = {};
   ImuPtr imu_;
+  DepthCameraPtr depth_camera_;
   Kernel::ExtraData* extra_data_;
   std::vector<AnklePtr> ankles_;
 };
 
 void RobotEfc::GetDevice(const KernelBus& bus) {
-  for (size_t i = 0; i < joint_size_; ++i) {
+  for (size_t i = 0; i < motor_size_; ++i) {
     motors_[i] = bus.GetDevice<MotorDevice>(i).value();
   }
-  imu_ = bus.GetDevice<ImuDevice>(joint_size_).value();
+  imu_ = bus.GetDevice<ImuDevice>(motor_size_).value();
+  depth_camera_ = bus.GetDevice<DepthCameraDevice>(motor_size_ + 1).value();
 }
 
 void RobotEfc::ObserverEfc::CreateLog(YAML::Node const& config) {

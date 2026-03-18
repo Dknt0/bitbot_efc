@@ -15,6 +15,8 @@ void EfcBus::doRegisterDevices() {
       (uint32_t)EfcDeviceType::EFC_JOINT, "EfcJoint");
   static DeviceRegistrar<EfcDevice, EfcImu> efc_imu(
       (uint32_t)EfcDeviceType::EFC_IMU, "EfcImu");
+  static DeviceRegistrar<EfcDevice, EfcDepthCamera> efc_depth_camera(
+      (uint32_t)EfcDeviceType::EFC_DEPTH_CAMERA, "EfcDepthCamera");
 }
 
 void EfcBus::WriteBus() {

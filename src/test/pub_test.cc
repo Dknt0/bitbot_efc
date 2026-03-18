@@ -1,3 +1,5 @@
+#include <csignal>
+
 #include "RobotData/RobotDataPubSubTypes.h"
 #include "RobotRecvData/RobotRecvDataPubSubTypes.h"
 #include "bitbot_efc/dds/dds_pubsub.hpp"
@@ -17,7 +19,13 @@ std::map<int, int> model_id_map = {
     {18, 12}, {19, 13}, {20, 14}, {21, 15}, {22, 16}, {23, 17},
 };
 
+std::atomic_bool g_running_{true};
+
 int main() {
+  std::signal(SIGINT, [](int) {
+    std::cout << "SIGINT received. Stopping..." << std::endl;
+    g_running_.store(false);
+  });
   auto publisher = std::make_shared<bitbot::DdsPublisher<RobotDataPubSubType>>(
       pub_domain_id, pub_participant_name.data(), pub_topic_name.data());
 
@@ -36,7 +44,7 @@ int main() {
   bool reset_flag = false;
   bool custom_mode_flag = false;
 
-  while (true) {
+  while (g_running_.load()) {
     if (subscriber->MessageAvailable()) {
       auto cmd_msg = subscriber->GetMessage();
       for (size_t i = 0; i < motor_count; ++i) {

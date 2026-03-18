@@ -10,6 +10,7 @@ enum class EfcDeviceType : uint32_t {
   EFC_DEVICE = 12000,
   EFC_JOINT,
   EFC_IMU,
+  EFC_DEPTH_CAMERA,
 };
 
 class EfcDevice : public Device {
