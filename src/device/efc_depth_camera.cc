@@ -6,7 +6,7 @@ EfcDepthCamera::EfcDepthCamera(const pugi::xml_node& device_node)
     : EfcDevice(device_node) {
   basic_type_ = (uint32_t)BasicDeviceType::USER_DEFINE;
   type_ = (uint32_t)EfcDeviceType::EFC_DEPTH_CAMERA;
-  monitor_header_.headers = {"width", "height", "frequency"};
+  monitor_header_.headers = {"width", "height","delay", "frequency"};
   monitor_data_.resize(monitor_header_.headers.size());
 
   width_ = device_node.attribute("width").as_uint();
@@ -41,6 +41,15 @@ void EfcDepthCamera::Input(const DdsInterface::Ptr dds_interface) {
         frequency_ * (counter_ - 1) / counter_ + (1.0 / elapsed) / counter_;
 
     auto image_msg = depth_subscriber_->GetMessage();
+
+    auto msg_time = std::chrono::system_clock::time_point(
+        std::chrono::nanoseconds(
+            static_cast<int64_t>(image_msg->header().stamp().sec()) * 1000000000LL +
+            static_cast<int64_t>(image_msg->header().stamp().nanosec())));
+    delay_ = std::chrono::duration_cast<std::chrono::microseconds>(
+                 std::chrono::system_clock::now() - msg_time)
+                 .count() /
+             1e3;
     cv::Mat depth_image(static_cast<int>(image_msg->height()),
                         static_cast<int>(image_msg->width()), CV_16UC1,
                         const_cast<uint8_t*>(image_msg->data().data()));
@@ -114,7 +123,8 @@ void EfcDepthCamera::UpdateModel(const DdsInterface::Ptr dds_interface) {}
 void EfcDepthCamera::UpdateRuntimeData() {
   monitor_data_[0] = width_;
   monitor_data_[1] = height_;
-  monitor_data_[2] = frequency_;
+  monitor_data_[2] = delay_;
+  monitor_data_[3] = frequency_;
 }
 
 }  // namespace bitbot

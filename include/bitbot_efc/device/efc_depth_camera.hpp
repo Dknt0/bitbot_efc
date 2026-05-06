@@ -35,6 +35,7 @@ class EfcDepthCamera final : public EfcDevice {
   uint counter_ = 0;
   uint width_ = 0;
   uint height_ = 0;
+  double delay_ = 1000.0; // milli seconds
 
   DepthSubType::SubscriberPtr depth_subscriber_;
   std::chrono::steady_clock::time_point last_update_time_;
