@@ -6,6 +6,7 @@
 #include "bitbot_efc/device/efc_device.hpp"
 #include "bitbot_efc/device/efc_imu.h"
 #include "bitbot_efc/device/efc_joint.h"
+#include "bitbot_efc/device/efc_joint_state_pub.h"
 #include "bitbot_kernel/bus/bus_manager.hpp"
 
 namespace bitbot {

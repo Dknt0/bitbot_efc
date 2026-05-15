@@ -37,8 +37,9 @@ void EfcDepthCamera::Input(const DdsInterface::Ptr dds_interface) {
                    1000.0;
     last_update_time_ = this_time;
     counter_++;
-    frequency_ =
-        frequency_ * (counter_ - 1) / counter_ + (1.0 / elapsed) / counter_;
+    // frequency_ =
+    //     frequency_ * (counter_ - 1) / counter_ + (1.0 / elapsed) / counter_;
+    frequency_ = 1.0 / elapsed;
 
     auto image_msg = depth_subscriber_->GetMessage();
 
@@ -90,6 +91,58 @@ void EfcDepthCamera::Input(const DdsInterface::Ptr dds_interface) {
 
     std::memcpy(depth_obs_.data(), normalized.data,
                 depth_obs_.size() * sizeof(float));
+
+    // auto image_msg = depth_subscriber_->GetMessage();
+    //
+    // auto msg_time = std::chrono::system_clock::time_point(
+    //     std::chrono::nanoseconds(
+    //         static_cast<int64_t>(image_msg->header().stamp().sec()) * 1000000000LL +
+    //         static_cast<int64_t>(image_msg->header().stamp().nanosec())));
+    // delay_ = std::chrono::duration_cast<std::chrono::microseconds>(
+    //              std::chrono::system_clock::now() - msg_time)
+    //              .count() /
+    //          1e3;
+    // cv::Mat depth_image(static_cast<int>(image_msg->height()),
+    //                     static_cast<int>(image_msg->width()), CV_16UC1,
+    //                     const_cast<uint8_t*>(image_msg->data().data()));
+    //
+    // // Resize image
+    // cv::Mat resized;
+    // cv::resize(depth_image, resized, cv::Size(64, 36), 0, 0, cv::INTER_NEAREST);
+    //
+    // // Convert to meters
+    // cv::Mat depth_in_meters;
+    // resized.convertTo(depth_in_meters, CV_32F, 1.0 / 1000.0);
+    //
+    // // Inpaint missing values (below threshold)
+    // cv::Mat mask = (depth_in_meters< 0.2);
+    // cv::Mat inpainted;
+    // cv::inpaint(depth_in_meters , mask, inpainted, 3, cv::INPAINT_NS);
+    //
+    // // Gaussian blur (kernel=3, sigma=1, same as training config)
+    // cv::Mat blurred;
+    // cv::GaussianBlur(inpainted, blurred, cv::Size(3, 3), 1.0, 1.0,
+    //                  cv::BORDER_REFLECT);
+    //
+    // // Crop image
+    // int crop_top = 18, crop_bottom = 0, crop_left = 16, crop_right = 16;
+    // cv::Rect roi(crop_left, crop_top,
+    //              blurred.cols - crop_left - crop_right,
+    //              blurred.rows - crop_top - crop_bottom);
+    // cv::Mat cropped = blurred(roi);
+    //
+    //
+    // // Normalize blurred depth to [0, 1]
+    // float min_depth = 0.0f;
+    // float max_depth = 2.5f;
+    // cv::Mat normalized;
+    // cv::Mat clipped;
+    // cv::min(cropped, max_depth, clipped);
+    // cv::max(clipped, min_depth, clipped);
+    // normalized = (clipped - min_depth) / (max_depth - min_depth);
+    //
+    // std::memcpy(depth_obs_.data(), normalized.data,
+    //             depth_obs_.size() * sizeof(float));
   }
 
   if (debug_vis_) {

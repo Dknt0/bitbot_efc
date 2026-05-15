@@ -134,6 +134,13 @@ class RobotEfc : public RobotBase<float> {
           Eigen::AngleAxisf(euler_rpy_[0], Eigen::Vector3f::UnitX()));
       proj_gravity_ =
           VectorT(Rwb.transpose() * Eigen::Vector3f{0.0, 0.0, -1.0});
+      if (robot_efc->joint_state_pub_ != nullptr) {
+        for (size_t i = 0; i < joint_size_; ++i) {
+          robot_efc->joint_state_pub_->GetJoinstStateMsg()->position()[i] =
+              joint_actual_position_[i];
+        }
+      }
+
 
       if (log_flag_) {
         WriteLog();
@@ -401,6 +408,7 @@ class RobotEfc : public RobotBase<float> {
   ImuPtr imu_;
   DepthCameraPtr depth_camera_;
   Kernel::ExtraData* extra_data_;
+  JointStatePubPtr joint_state_pub_ = nullptr;
   std::vector<AnklePtr> ankles_;
 };
 
@@ -410,6 +418,15 @@ void RobotEfc::GetDevice(const KernelBus& bus) {
   }
   imu_ = bus.GetDevice<ImuDevice>(motor_size_).value();
   depth_camera_ = bus.GetDevice<DepthCameraDevice>(motor_size_ + 1).value();
+    try {
+    joint_state_pub_ =
+        bus.GetDevice<JointStatePubDevice>(motor_size_ + 2).value();
+  } catch (std::exception& e) {
+    joint_state_pub_ = nullptr;
+    std::cerr
+        << "JointStatePubDevice not found, joint state will not be published."
+        << std::endl;
+  }
 }
 
 void RobotEfc::ObserverEfc::CreateLog(YAML::Node const& config) {

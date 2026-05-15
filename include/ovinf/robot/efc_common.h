@@ -89,6 +89,8 @@ using AnkleT = ovinf::EfcAnkle<float>;
 using AnklePtr = std::shared_ptr<AnkleT>;
 using DepthCameraDevice = bitbot::EfcDepthCamera;
 using DepthCameraPtr = DepthCameraDevice*;
+using JointStatePubDevice = bitbot::EfcJointStatePub;
+using JointStatePubPtr = JointStatePubDevice*;
 
 struct UserData {};
 

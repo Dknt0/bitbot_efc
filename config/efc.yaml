@@ -437,7 +437,8 @@ RobotConfig:
       use_absolute_clock: true
       control_period: 0.01
       stand_threshold: 0.045
-      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/beta_13dof_3dv2.onnx"
+      # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/beta_13dof_3dv2.onnx"
+      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/beta_8x2.onnx"
       # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/beta_13dof_large_d.onnx"
       # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/beta_13dof_120p.onnx"
       obs_buffer_size: 15
@@ -554,8 +555,11 @@ RobotConfig:
       control_period: 0.02
       # TODO:
       # model_path: "/home/dknt/Project/bitbot_gz_ws/src/bitbot_gz/checkpoint/efc/encoder_actor_critic.onnx"
+      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/stair_50_v2.onnx"
       # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/amp_parkour_v8.onnx"
-      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/parkour_stair_noised.onnx"
+      # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/parkour_stair_noised.onnx"
+      # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/parkour_stair_zdown.onnx"
+      # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/parkour_stair_slower1.onnx"
       # model_path: "/home/dknt/Project/bitbot_gz_ws/src/bitbot_gz/checkpoint/efc/parkour_test3.onnx"
       obs_buffer_size: 8
 

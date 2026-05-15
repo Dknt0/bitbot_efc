@@ -89,7 +89,12 @@
     <device id="25" type="EfcDepthCamera" name="depth_camera"
             debug_vis="false" width="32" height="18"
             domain_id="30" participant_name="DepthSubscriber"
-            topic_name="rt/camera/depth/image_raw" />
+      topic_name="rt/camera/depth/image_raw" />
+      <!-- topic_name="rt/camera/camera/depth/image_rect_raw" /> -->
+    <!-- <device id="26" type="EfcJointStatePub" name="joint_state_pub" -->
+    <!--     domain_id="30" participant_name="JointStatePub" -->
+    <!--     topic_name="rt/joint_states" /> -->
+
 
   </bus>
 </bitbot>

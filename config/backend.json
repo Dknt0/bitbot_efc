@@ -75,6 +75,22 @@
     {
       "event": "set_vel_w",
       "kb_key": "#"
+    },
+    {
+      "event": "nav_set_vel_x",
+      "kb_key": "$"
+    },
+    {
+      "event": "nav_set_vel_y",
+      "kb_key": "%"
+    },
+    {
+      "event": "nav_set_vel_w",
+      "kb_key": "^"
+    },
+    {
+      "event": "nav_trigger",
+      "kb_key": "n"
     }
   ]
 }
