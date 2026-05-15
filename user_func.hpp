@@ -33,6 +33,11 @@ enum Events {
   SetVelX = 2014,
   SetVelY = 2015,
   SetVelW = 2016,
+
+  NavTrigger = 3001,
+  NavSetVelX = 3002,
+  NavSetVelY = 3003,
+  NavSetVelW = 3004,
 };
 
 enum class States : bitbot::StateId {
@@ -73,6 +78,8 @@ class MakeBitbotEverywhere {
     target_policy_controller_ = standing_controller_;
 
     command_.setZero();
+
+    nav_enabled_ = false;
   }
 
   void WillMake() {
@@ -218,6 +225,9 @@ class MakeBitbotEverywhere {
     kernel_.RegisterEvent(
         "set_vel_x", static_cast<bitbot::EventId>(Events::SetVelX),
         [this](bitbot::EventValue key_state, UserData&) {
+          if (nav_enabled_) {
+            return std::nullopt;
+          }
           double value = *reinterpret_cast<double*>(&key_state);
           command_[0] = value;
           return std::nullopt;
@@ -226,6 +236,9 @@ class MakeBitbotEverywhere {
     kernel_.RegisterEvent(
         "set_vel_y", static_cast<bitbot::EventId>(Events::SetVelY),
         [this](bitbot::EventValue key_state, UserData&) {
+          if (nav_enabled_) {
+            return std::nullopt;
+          }
           double value = *reinterpret_cast<double*>(&key_state);
           command_[1] = value;
           return std::nullopt;
@@ -234,10 +247,65 @@ class MakeBitbotEverywhere {
     kernel_.RegisterEvent(
         "set_vel_w", static_cast<bitbot::EventId>(Events::SetVelW),
         [this](bitbot::EventValue key_state, UserData&) {
+          if (nav_enabled_) {
+            return std::nullopt;
+          }
           double value = *reinterpret_cast<double*>(&key_state);
           command_[2] = value;
-          // logger_->info("current velocity: x={} y={} w={}", command_[0],
-          //               command_[1], command_[2]);
+          logger_->info("current velocity: x={} y={} w={}", command_[0],
+                        command_[1], command_[2]);
+          return std::nullopt;
+        });
+
+    kernel_.RegisterEvent(
+        "nav_set_vel_x", static_cast<bitbot::EventId>(Events::NavSetVelX),
+        [this](bitbot::EventValue key_state, UserData &) {
+          if (!nav_enabled_) {
+            return std::nullopt;
+          }
+          double value = *reinterpret_cast<double *>(&key_state);
+          command_[0] = value;
+          return std::nullopt;
+        });
+
+    kernel_.RegisterEvent(
+        "nav_set_vel_y", static_cast<bitbot::EventId>(Events::NavSetVelY),
+        [this](bitbot::EventValue key_state, UserData &) {
+          if (!nav_enabled_) {
+            return std::nullopt;
+          }
+          double value = *reinterpret_cast<double *>(&key_state);
+          command_[1] = value;
+          return std::nullopt;
+        });
+
+    kernel_.RegisterEvent(
+        "nav_set_vel_w", static_cast<bitbot::EventId>(Events::NavSetVelW),
+        [this](bitbot::EventValue key_state, UserData &) {
+          if (!nav_enabled_) {
+            return std::nullopt;
+          }
+          double value = *reinterpret_cast<double *>(&key_state);
+          command_[2] = value;
+          logger_->info("Nav command: x={} y={} w={}", command_[0], command_[1],
+                        command_[2]);
+          return std::nullopt;
+        });
+
+    kernel_.RegisterEvent(
+        "nav_trigger", static_cast<bitbot::EventId>(Events::NavTrigger),
+        [this](bitbot::EventValue key_state, UserData &) {
+          if (key_state ==
+              static_cast<bitbot::EventValue>(bitbot::KeyboardEvent::Up)) {
+            nav_enabled_ = !nav_enabled_;
+            if (nav_enabled_) {
+              logger_->info("Navigation mode enabled");
+              command_.setZero();
+            } else {
+              logger_->info("Navigation mode disabled");
+              command_.setZero();
+            }
+          }
           return std::nullopt;
         });
 
@@ -278,9 +346,10 @@ class MakeBitbotEverywhere {
         },
         {Events::VeloxDecrease, Events::VeloxIncrease, Events::VeloyDecrease,
          Events::VeloyIncrease, Events::VelowIncrease, Events::VelowDecrease,
-         Events::SetVelX, Events::SetVelY, Events::SetVelW,
-         Events::EnableStandingPolicy, Events::EnableWarkingPolicy,
-         Events::EnableRobustPolicy});
+         Events::SetVelX, Events::SetVelY, Events::SetVelW, Events::NavSetVelX,
+         Events::NavSetVelY, Events::NavSetVelW, Events::EnableStandingPolicy,
+         Events::EnableWarkingPolicy, Events::EnableRobustPolicy,
+         Events::NavTrigger});
 
     kernel_.RegisterState(
         "policy_switching",
@@ -335,6 +404,7 @@ class MakeBitbotEverywhere {
   std::chrono::steady_clock::time_point switching_start_time_;
 
   Eigen::Vector3f command_;
+  bool nav_enabled_ = false;
 };
 
 #endif  // !USER_FUNC_H
