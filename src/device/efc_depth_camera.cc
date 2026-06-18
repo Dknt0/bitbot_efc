@@ -71,6 +71,13 @@ void EfcDepthCamera::Input(const DdsInterface::Ptr dds_interface) {
     cv::Mat cropped = depth_in_meters(roi);
 
     // Inpaint missing values (below threshold)
+    // cv::Mat mask = (cropped < 0.2);
+    // cv::Mat inpainted;
+    // cv::inpaint(cropped, mask, inpainted, 3, cv::INPAINT_NS);
+
+    cv::Mat mask_too_far = (cropped > 4.0);
+    cropped.setTo(0.0, mask_too_far);
+
     cv::Mat mask = (cropped < 0.2);
     cv::Mat inpainted;
     cv::inpaint(cropped, mask, inpainted, 3, cv::INPAINT_NS);

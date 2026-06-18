@@ -555,7 +555,7 @@ RobotConfig:
       control_period: 0.02
       # TODO:
       # model_path: "/home/dknt/Project/bitbot_gz_ws/src/bitbot_gz/checkpoint/efc/encoder_actor_critic.onnx"
-      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/stair_50_v2.onnx"
+      model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/stair_65_v5.onnx"
       # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/amp_parkour_v8.onnx"
       # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/parkour_stair_noised.onnx"
       # model_path: "/home/huahui/Project/efc_depth/checkpoint/efc/parkour_stair_zdown.onnx"
@@ -564,7 +564,7 @@ RobotConfig:
       obs_buffer_size: 8
 
       num_images: 8
-      image_skip: 10
+      image_skip: 5
       image_width: 32
       image_height: 18
 
@@ -611,8 +611,10 @@ RobotConfig:
         - "l_ankle_r"
         - "r_ankle_r"
       policy_default_position:
-        l_hip_p: -0.25
-        r_hip_p: -0.25
+        l_hip_p: -0.15
+        r_hip_p: -0.15
+        # l_hip_p: -0.25
+        # r_hip_p: -0.25
         waist_y: 0
         l_hip_r: 0
         r_hip_r: 0
@@ -622,12 +624,16 @@ RobotConfig:
         r_hip_y: 0
         l_shoulder_r: 0.1
         r_shoulder_r: -0.1
-        l_knee: 0.5
-        r_knee: 0.5
+        l_knee: 0.3
+        r_knee: 0.3
+        # l_knee: 0.5
+        # r_knee: 0.5
         l_shoulder_y: 0
         r_shoulder_y: 0
-        l_ankle_p: -0.25
-        r_ankle_p: -0.25
+        l_ankle_p: -0.15
+        r_ankle_p: -0.15
+        # l_ankle_p: -0.25
+        # r_ankle_p: -0.25
         l_elbow_p: -0.8
         r_elbow_p: -0.8
         l_ankle_r: 0
